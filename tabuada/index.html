@@ -1,0 +1,389 @@
+<!doctype html><html><head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tabuada"><meta name="theme-color" content="#ffffff"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Minha Tabuada</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Layout: uma coluna estreita de celular; cartão preto com a conta em destaque, teclado próprio embaixo, magenta só no que é ação. */
+:root{
+  --bg:#ffffff; --fg:#141114; --muted:#6f6670; --line:#ebe5ea; --soft:#f6f1f5;
+  --card:#141114; --card-fg:#ffffff; --card-muted:#b9aeb7;
+  --accent:#d6187f; --accent-fg:#ffffff; --accent-soft:#fbe3f0;
+  --ok:#17995a; --ok-soft:#d9f3e5; --bad:#d23a3a;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
+  --body:"Figtree","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121012; --fg:#f6f1f5; --muted:#a79ca5; --line:#2e282d; --soft:#1d191c;
+    --card:#241e23; --card-fg:#ffffff; --card-muted:#b9aeb7;
+    --accent:#f0409b; --accent-fg:#1a0a13; --accent-soft:#40152c;
+    --ok:#3fcf8a; --ok-soft:#143a28; --bad:#ff7a7a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121012; --fg:#f6f1f5; --muted:#a79ca5; --line:#2e282d; --soft:#1d191c;
+  --card:#241e23; --card-fg:#ffffff; --card-muted:#b9aeb7;
+  --accent:#f0409b; --accent-fg:#1a0a13; --accent-soft:#40152c;
+  --ok:#3fcf8a; --ok-soft:#143a28; --bad:#ff7a7a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;
+  padding-inline:16px;padding-block:16px 28px;-webkit-tap-highlight-color:transparent}
+.app{max-width:460px;margin-inline:auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.tabs button{padding:10px 4px;border-radius:10px;font-weight:600;font-size:15px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+section{display:flex;flex-direction:column;gap:16px}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips button{padding:9px 0;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.card{background:var(--card);color:var(--card-fg);border-radius:24px;padding:22px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.card .meta{display:flex;justify-content:space-between;width:100%;font-size:13px;color:var(--card-muted);font-variant-numeric:tabular-nums}
+.q{font-family:var(--display);font-weight:800;font-size:64px;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ans{font-family:var(--display);font-weight:500;font-size:40px;min-height:52px;min-width:120px;border-bottom:3px solid var(--accent);padding:0 12px;font-variant-numeric:tabular-nums}
+.ans.ok{color:var(--ok);border-color:var(--ok)}
+.ans.bad{color:var(--bad);border-color:var(--bad);text-decoration:line-through}
+.fb{min-height:24px;font-weight:600;font-size:16px;color:var(--card-muted)}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--card-fg)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{padding:16px 0;border-radius:16px;background:var(--soft);font-family:var(--display);font-weight:500;font-size:24px;font-variant-numeric:tabular-nums}
+.pad button:active{background:var(--line)}
+.pad .go{background:var(--accent);color:var(--accent-fg);font-family:var(--body);font-weight:700;font-size:17px}
+.pad .del{font-family:var(--body);font-size:15px;font-weight:600;color:var(--muted)}
+.rows{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.rows button{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;font-family:var(--display);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;text-align:left}
+.rows button+button{border-top:1.5px solid var(--line)}
+.rows b{font-weight:800;color:var(--accent)}
+.rows .hid{color:var(--muted);font-family:var(--body);font-size:14px;font-weight:600}
+.toggle{align-self:flex-start;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:14px}
+.toggle[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-family:var(--body);font-size:15px;font-weight:600;color:var(--muted)}
+.map{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;font-variant-numeric:tabular-nums}
+.map div{aspect-ratio:1;display:grid;place-items:center;font-size:11px;font-weight:600;border-radius:6px;background:var(--soft);color:var(--muted)}
+.map .h{background:none;color:var(--fg);font-weight:700;font-size:12px}
+.map .l{background:var(--accent-soft);color:var(--accent)}
+.map .m{background:var(--ok);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--soft)}
+.legend .l{background:var(--accent-soft)} .legend .m{background:var(--ok)}
+.reset{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.reset button{padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;color:var(--fg)}
+.reset .danger{border-color:var(--bad);color:var(--bad)}
+p{margin:0;color:var(--muted);font-size:14px}
+.tips{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.tips h2{font-family:var(--display);font-weight:800;font-size:22px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.tips h2 span{color:var(--accent)}
+.tip{border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tip.main{background:var(--card);color:var(--card-fg);border-color:var(--card);padding:18px}
+.tip .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.tip h3{margin:0;font-size:17px;font-weight:700}
+.tip.main h3{font-family:var(--display);font-weight:800;font-size:22px}
+.tip .t{font-size:15px;color:var(--muted);line-height:1.5}
+.tip.main .t{color:var(--card-muted)}
+.tip .ex{font-family:var(--display);font-weight:500;font-size:19px;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:12px;padding:8px 12px;align-self:flex-start;max-width:100%;overflow-wrap:anywhere}
+.tip.main .ex{background:var(--accent);color:var(--accent-fg);font-weight:800;font-size:22px}
+.tip .ex b{color:var(--accent)}
+.tip.main .ex b{color:inherit}
+.hands{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.fingers{display:flex;align-items:flex-end;gap:4px;height:58px}
+.fingers i{flex:1;border-radius:8px 8px 4px 4px;background:var(--accent);height:100%;transition:height .2s}
+.fingers i.l{background:var(--card-fg)}
+.fingers i.down{height:22%;background:var(--card-muted);opacity:.5}
+.fingers i.gap{flex:.4;background:none}
+.fpick{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.fpick button{padding:6px 0;border-radius:8px;font-weight:700;font-size:14px;color:var(--card-muted);font-variant-numeric:tabular-nums}
+.fpick button[aria-pressed="true"]{background:var(--card-fg);color:var(--card)}
+.fres{font-family:var(--display);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.fres .a{color:var(--card-fg)} .fres .u{color:var(--accent)}
+.go-train{align-self:stretch;padding:14px;border-radius:16px;background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:16px}
+@media (prefers-reduced-motion: reduce){.fingers i{transition:none}}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Minha <span>Tabuada</span></h1>
+    <div class="count" id="headCount"></div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-treinar" data-tab="treinar" aria-selected="true">Treinar</button>
+    <button role="tab" id="tab-estudar" data-tab="estudar" aria-selected="false">Estudar</button>
+    <button role="tab" id="tab-progresso" data-tab="progresso" aria-selected="false">Progresso</button>
+  </div>
+
+  <section id="treinar">
+    <div class="label">Quais tabuadas treinar</div>
+    <div class="chips" id="chips"></div>
+    <div class="card">
+      <div class="meta"><span id="streak">Sequência: 0</span><span id="score">Acertos: 0 de 0</span></div>
+      <div class="q" id="q"></div>
+      <div class="ans" id="ans" aria-live="polite"></div>
+      <div class="fb" id="fb"></div>
+    </div>
+    <div class="pad" id="pad"></div>
+  </section>
+
+  <section id="estudar" hidden>
+    <div class="label">Escolha a tabuada</div>
+    <div class="chips" id="studyChips"></div>
+    <button class="toggle" id="hideBtn" aria-pressed="false">Esconder respostas</button>
+    <div class="rows" id="rows"></div>
+    <div class="tips" id="tips"></div>
+  </section>
+
+  <section id="progresso" hidden>
+    <div class="big"><span id="mastered">0</span> <small>de 80 contas dominadas</small></div>
+    <div class="map" id="map"></div>
+    <div class="legend">
+      <span><i></i>Ainda não treinei</span>
+      <span><i class="l"></i>Aprendendo</span>
+      <span><i class="m"></i>Dominada (3 acertos seguidos)</span>
+    </div>
+    <div class="reset" id="resetBox">
+      <button id="resetBtn">Zerar progresso</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY='minha-tabuada-v1', N=[1,2,3,4,5,6,7,8,9,10], T=[2,3,4,5,6,7,8,9], TOTAL=T.length*N.length;
+  var st={facts:{},sel:T.slice(),study:7};
+  try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&o.facts){st.facts=o.facts; if(o.sel){var f=o.sel.filter(function(n){return T.indexOf(n)>=0;}); if(f.length)st.sel=f;} if(T.indexOf(o.study)>=0)st.study=o.study;}}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function fact(a,b){var k=a+'x'+b; return st.facts[k]||(st.facts[k]={s:0,c:0,w:0});}
+  function peek(a,b){return st.facts[a+'x'+b]||{s:0,c:0,w:0};}
+  function isM(f){return f.s>=3;}
+
+  var cur=null, typed='', waiting=false, streak=0, right=0, total=0, hide=false, shown={};
+
+  /* abas */
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+      ['treinar','estudar','progresso'].forEach(function(id){$(id).hidden=id!==b.dataset.tab;});
+      if(b.dataset.tab==='progresso')drawMap();
+    });
+  });
+
+  /* treinar */
+  function drawChips(){
+    $('chips').innerHTML='';
+    T.forEach(function(n){
+      var b=document.createElement('button'); b.textContent=n;
+      b.setAttribute('aria-pressed',st.sel.indexOf(n)>=0?'true':'false');
+      b.setAttribute('aria-label','Tabuada do '+n);
+      b.addEventListener('click',function(){
+        var i=st.sel.indexOf(n);
+        if(i>=0){ if(st.sel.length===1)return; st.sel.splice(i,1);} else st.sel.push(n);
+        save(); drawChips(); next();
+      });
+      $('chips').appendChild(b);
+    });
+  }
+  function next(){
+    var pool=[],sum=0;
+    st.sel.forEach(function(a){N.forEach(function(b){
+      if(cur&&cur.a===a&&cur.b===b&&st.sel.length*10>1)return;
+      var f=peek(a,b), w=isM(f)?1:(f.c+f.w===0?3:4+Math.min(f.w,4)*2);
+      pool.push({a:a,b:b,w:w}); sum+=w;
+    });});
+    var r=Math.random()*sum, p=pool[0];
+    for(var i=0;i<pool.length;i++){r-=pool[i].w; if(r<=0){p=pool[i];break;}}
+    cur={a:p.a,b:p.b}; typed=''; waiting=false;
+    $('q').textContent=cur.a+' × '+cur.b;
+    $('ans').className='ans'; $('ans').textContent='';
+    $('fb').className='fb'; $('fb').textContent='Digite o resultado';
+    $('go').textContent='Conferir';
+  }
+  function meta(){
+    $('streak').textContent='Sequência: '+streak;
+    $('score').textContent='Acertos: '+right+' de '+total;
+    var m=0; T.forEach(function(a){N.forEach(function(b){if(isM(peek(a,b)))m++;});});
+    $('headCount').textContent=m+' de '+TOTAL+' dominadas';
+    $('mastered').textContent=m;
+  }
+  function check(){
+    if(waiting){next();return;}
+    if(typed==='')return;
+    var ok=Number(typed)===cur.a*cur.b, f=fact(cur.a,cur.b);
+    total++;
+    if(ok){f.c++;f.s++;right++;streak++;
+      $('ans').className='ans ok'; $('fb').className='fb ok';
+      $('fb').textContent=f.s===3?'Certo! Essa conta está dominada.':'Certo!';
+      waiting=true; save(); meta(); setTimeout(function(){if(waiting)next();},750);
+    }else{f.w++;f.s=0;streak=0;
+      $('ans').className='ans bad'; $('fb').className='fb bad';
+      $('fb').textContent=cur.a+' × '+cur.b+' = '+(cur.a*cur.b);
+      $('go').textContent='Continuar'; waiting=true; save(); meta();
+    }
+  }
+  function press(k){
+    if(k==='go'){check();return;}
+    if(waiting)return;
+    if(k==='del')typed=typed.slice(0,-1);
+    else if(typed.length<3)typed+=k;
+    $('ans').textContent=typed;
+  }
+  ['1','2','3','4','5','6','7','8','9','del','0','go'].forEach(function(k){
+    var b=document.createElement('button');
+    if(k==='del'){b.className='del';b.textContent='Apagar';}
+    else if(k==='go'){b.className='go';b.id='go';b.textContent='Conferir';}
+    else b.textContent=k;
+    b.addEventListener('click',function(){press(k);});
+    $('pad').appendChild(b);
+  });
+  document.addEventListener('keydown',function(e){
+    if($('treinar').hidden)return;
+    if(/^[0-9]$/.test(e.key))press(e.key);
+    else if(e.key==='Backspace')press('del');
+    else if(e.key==='Enter'){e.preventDefault();press('go');}
+  });
+
+  /* estudar */
+  function drawStudy(){
+    $('studyChips').innerHTML='';
+    T.forEach(function(n){
+      var b=document.createElement('button'); b.textContent=n;
+      b.setAttribute('aria-pressed',st.study===n?'true':'false');
+      b.addEventListener('click',function(){st.study=n;shown={};save();drawStudy();});
+      $('studyChips').appendChild(b);
+    });
+    $('rows').innerHTML='';
+    N.forEach(function(b){
+      var r=document.createElement('button');
+      var left=document.createElement('span'); left.textContent=st.study+' × '+b;
+      var res=document.createElement(hide&&!shown[b]?'span':'b');
+      if(hide&&!shown[b]){res.className='hid';res.textContent='toque para ver';}
+      else res.textContent=st.study*b;
+      r.appendChild(left); r.appendChild(res);
+      r.addEventListener('click',function(){if(!hide)return; shown[b]=!shown[b]; drawStudy();});
+      $('rows').appendChild(r);
+    });
+    drawTips();
+  }
+  $('hideBtn').addEventListener('click',function(){
+    hide=!hide; shown={};
+    this.setAttribute('aria-pressed',hide?'true':'false');
+    this.textContent=hide?'Mostrar respostas':'Esconder respostas';
+    drawStudy();
+  });
+
+
+  /* macetes */
+  var TIPS={
+    2:{main:['É só dobrar','A tabuada do 2 é o número somado com ele mesmo.','2 × 7 = 7 + 7 = <b>14</b>'],list:[
+      ['Sempre dá número par','Os resultados terminam em 2, 4, 6, 8 ou 0. Se deu ímpar, está errado.','2, 4, 6, 8, 10, 12, 14, 16, 18, 20'],
+      ['Pense em pares','Um par de sapatos tem 2 pés. Em 6 pares de sapatos, são 6 + 6 pés.','2 × 6 = <b>12</b>']]},
+    3:{main:['Dobro e mais uma vez','Faça o dobro do número e some ele de novo.','3 × 7 → 14 + 7 = <b>21</b>'],list:[
+      ['Cante a sequência','Repita como música. Repare no padrão: 12, 15, 18 terminam em 2, 5, 8 e 21, 24, 27 terminam em 1, 4, 7.','3, 6, 9, 12, 15, 18, 21, 24, 27, 30'],
+      ['Confira somando os algarismos','Some os algarismos do resultado. Na tabuada do 3, sempre dá 3, 6 ou 9.','3 × 8 = 24 → 2 + 4 = <b>6</b> ✓']]},
+    4:{main:['Dobro do dobro','Dobre o número e depois dobre de novo.','4 × 7 → 14 → <b>28</b>'],list:[
+      ['Os finais se repetem','Os resultados terminam sempre em 4, 8, 2, 6, 0, nessa ordem, e o ciclo recomeça.','4, 8, 12, 16, 20 · 24, 28, 32, 36, 40'],
+      ['Pense em rodas de carro','Cada carro tem 4 rodas. Quantas rodas têm 5 carros?','4 × 5 = <b>20</b>']]},
+    5:{main:['Metade do 10','Multiplique por 10 (é só colocar um zero no final) e corte pela metade.','5 × 8 → 80 → <b>40</b>'],list:[
+      ['Termina em 0 ou 5','Número par vezes 5 termina em 0. Número ímpar vezes 5 termina em 5.','5 × 6 = <b>30</b> · 5 × 7 = <b>35</b>'],
+      ['Olhe o relógio','Cada número do relógio vale 5 minutos. Ponteiro grande no 7 marca 35 minutos.','5 × 7 = <b>35</b>']]},
+    6:{main:['Número par: o final se repete','Com número par, o resultado termina com o próprio número, e a dezena é a metade dele.','6 × 4 = 2<b>4</b> · 6 × 6 = 3<b>6</b> · 6 × 8 = 4<b>8</b>'],list:[
+      ['Do 5 para o 6','Faça a conta do 5 e some o número mais uma vez.','6 × 7 = 35 + 7 = <b>42</b>'],
+      ['Dobro do 3','6 é o dobro de 3. Faça a conta do 3 e dobre o resultado.','6 × 9 → 27 → <b>54</b>']]},
+    7:{main:['Você já sabe quase tudo','A ordem não muda o resultado: 7 × 4 é igual a 4 × 7. Pelas outras tabuadas, só sobram três contas novas: 7 × 7, 7 × 8 e 7 × 9.','7 × 4 = 4 × 7 = <b>28</b>'],list:[
+      ['5, 6, 7, 8','Os números aparecem em ordem: 56 é igual a 7 × 8.','<b>5 6</b> = <b>7</b> × <b>8</b>'],
+      ['Cinquenta menos um','7 × 7 é quase 50. Falta só 1.','7 × 7 = <b>49</b>'],
+      ['7 × 9 é da tabuada do 9','Use o truque dos dedos da tabuada do 9.','7 × 9 = <b>63</b>'],
+      ['Separe em 5 e 2','Faça a conta com 5, faça com 2 e some as duas.','7 × 6 = 30 + 12 = <b>42</b>']]},
+    8:{main:['Dobre três vezes','Dobre o número, dobre de novo e dobre mais uma vez.','8 × 7 → 14 → 28 → <b>56</b>'],list:[
+      ['Os finais descem','Os resultados terminam em 8, 6, 4, 2, 0 e o ciclo recomeça.','8, 16, 24, 32, 40 · 48, 56, 64, 72, 80'],
+      ['Tabuleiro de xadrez','O tabuleiro tem 8 fileiras com 8 casas cada: 64 casas.','8 × 8 = <b>64</b>'],
+      ['Vezes 10 menos o dobro','Faça a conta com 10 e tire o dobro do número.','8 × 6 = 60 − 12 = <b>48</b>']]},
+    9:{main:['Truque dos dedos','Abra as duas mãos. Para 9 × 7, abaixe o 7º dedo contando da esquerda. Os dedos à esquerda são a dezena e os da direita são a unidade.','9 × 7 → 6 dedos | 3 dedos = <b>63</b>'],hands:true,list:[
+      ['Os algarismos somam 9','A dezena é o número menos 1. A unidade é o que falta para chegar em 9.','9 × 7 → 6 e 3 → <b>63</b>'],
+      ['Vezes 10 menos uma vez','Faça a conta com 10 e tire o número uma vez.','9 × 8 = 80 − 8 = <b>72</b>']]}
+  };
+  var GERAL=[
+    ['Inverta a conta','3 × 8 é igual a 8 × 3. Se uma parecer difícil, pense na outra.','3 × 8 = 8 × 3 = <b>24</b>'],
+    ['Como estudar','Leia a tabuada em voz alta 3 vezes. Depois toque em Esconder respostas e confira linha por linha. Por fim, treine só essa tabuada.',null],
+    ['Pouco e todo dia','10 minutos por dia fixam mais do que 1 hora de uma vez só.',null]];
+  var fk=7;
+  function tipEl(d,kind,label){
+    var el=document.createElement('div'); el.className='tip'+(kind==='main'?' main':'');
+    var h='';
+    if(label)h+='<div class="k">'+label+'</div>';
+    h+='<h3>'+d[0]+'</h3><div class="t">'+d[1]+'</div>';
+    if(d[2])h+='<div class="ex">'+d[2]+'</div>';
+    el.innerHTML=h; return el;
+  }
+  function drawHands(box){
+    var w=document.createElement('div'); w.className='hands';
+    var f=document.createElement('div'); f.className='fingers'; f.setAttribute('aria-hidden','true');
+    for(var i=1;i<=10;i++){
+      var x=document.createElement('i'); x.className=i===fk?'down':(i<fk?'l':''); f.appendChild(x);
+      if(i===5){var g=document.createElement('i'); g.className='gap'; f.appendChild(g);}
+    }
+    var pk=document.createElement('div'); pk.className='fpick';
+    for(var j=1;j<=10;j++)(function(j){
+      var b=document.createElement('button'); b.textContent=j; b.setAttribute('aria-pressed',j===fk?'true':'false');
+      b.setAttribute('aria-label','9 vezes '+j);
+      b.addEventListener('click',function(){fk=j; drawTips();}); pk.appendChild(b);
+    })(j);
+    var r=document.createElement('div'); r.className='fres';
+    var a=fk-1,u=10-fk;
+    r.innerHTML='9 × '+fk+' = <span class="a">'+(a?a:'')+'</span><span class="u">'+u+'</span>';
+    var t=document.createElement('div'); t.className='t'; t.textContent='Experimente: toque em um número e veja qual dedo abaixa.';
+    w.appendChild(t); w.appendChild(pk); w.appendChild(f); w.appendChild(r);
+    box.appendChild(w);
+  }
+  function drawTips(){
+    var box=$('tips'); box.innerHTML='';
+    var d=TIPS[st.study];
+    var h=document.createElement('h2'); h.innerHTML='Macetes da tabuada do <span>'+st.study+'</span>'; box.appendChild(h);
+    var m=tipEl(d.main,'main','Macete principal'); if(d.hands)drawHands(m); box.appendChild(m);
+    d.list.forEach(function(x){box.appendChild(tipEl(x));});
+    var g=document.createElement('h2'); g.textContent='Para todas as tabuadas'; g.style.marginTop='10px'; box.appendChild(g);
+    GERAL.forEach(function(x){box.appendChild(tipEl(x));});
+    var b=document.createElement('button'); b.className='go-train'; b.textContent='Treinar só a tabuada do '+st.study;
+    b.addEventListener('click',function(){
+      st.sel=[st.study]; save(); drawChips(); next();
+      $('tab-treinar').click(); window.scrollTo(0,0);
+    });
+    box.appendChild(b);
+  }
+
+  /* progresso */
+  function drawMap(){
+    var m=$('map'); m.innerHTML='';
+    function cell(t,c){var d=document.createElement('div'); d.textContent=t; if(c)d.className=c; m.appendChild(d);}
+    cell('×','h'); N.forEach(function(b){cell(b,'h');});
+    T.forEach(function(a){
+      cell(a,'h');
+      N.forEach(function(b){var f=peek(a,b); cell(a*b,isM(f)?'m':(f.c+f.w>0?'l':''));});
+    });
+    meta();
+  }
+  function resetBox(confirming){
+    var box=$('resetBox'); box.innerHTML='';
+    if(!confirming){
+      var b=document.createElement('button'); b.id='resetBtn'; b.textContent='Zerar progresso';
+      b.addEventListener('click',function(){resetBox(true);}); box.appendChild(b); return;
+    }
+    var t=document.createElement('span'); t.textContent='Apagar todo o progresso?';
+    var y=document.createElement('button'); y.className='danger'; y.textContent='Sim, zerar';
+    var n=document.createElement('button'); n.textContent='Cancelar';
+    y.addEventListener('click',function(){st.facts={};streak=0;right=0;total=0;save();drawMap();resetBox(false);});
+    n.addEventListener('click',function(){resetBox(false);});
+    box.appendChild(t); box.appendChild(y); box.appendChild(n);
+  }
+
+  drawChips(); drawStudy(); resetBox(false); next(); drawMap();
+})();
+</script>
+
+</body></html>

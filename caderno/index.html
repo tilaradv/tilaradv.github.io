@@ -1,0 +1,765 @@
+<!doctype html><html><head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Caderno"><meta name="theme-color" content="#F6EEF0"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>window.APP_ID="caderno"</script><script src="../shim.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caderno de aprendizados</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caderno">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600&display=swap">
+<style>
+/* Caderno pessoal de aprendizados. Paleta e tipografia iguais às que ela já usa
+   desde setembro: Fraunces nos títulos, Karla no corpo, quatro paletas à escolha. */
+:root{
+  --bg:#F6EEF0; --paper:#FFFAFB; --ink:#38222C; --soft:#8A6E78;
+  --linha:#E6D5DA; --acento:#7A3B52; --brilho:rgba(122,59,82,.14); --sobre:#fff;
+  --hue:var(--acento);
+  --corpo:"Karla",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --titulo:"Fraunces","Iowan Old Style",Georgia,serif;
+  color-scheme:light;
+}
+:root[data-tema=estufa]{--bg:#EAF0EC;--paper:#FBFDFB;--ink:#1F332B;--soft:#65796F;
+  --linha:#D5E2D9;--acento:#2C6153;--brilho:rgba(44,97,83,.14);--sobre:#fff}
+:root[data-tema=entardecer]{--bg:#EFEDF6;--paper:#FCFBFF;--ink:#272446;--soft:#6E6A8C;
+  --linha:#DDD9EC;--acento:#4A3E96;--brilho:rgba(74,62,150,.14);--sobre:#fff}
+:root[data-tema=vespera]{--bg:#1A1620;--paper:#241E2C;--ink:#EFE6DC;--soft:#A393AE;
+  --linha:#332B3D;--acento:#D9A25F;--brilho:rgba(217,162,95,.18);--sobre:#1A1620;
+  color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 var(--corpo);-webkit-text-size-adjust:100%;overflow-x:clip;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+h1,h2,.serif{font-family:var(--titulo);font-weight:500;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+input,textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);
+  background:var(--paper);border:1px solid var(--linha);border-radius:3px;
+  padding:11px;outline:none}
+input:focus,textarea:focus{border-color:var(--hue);box-shadow:0 0 0 3px var(--brilho)}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+@media(max-width:560px){.wrap{padding:0 16px}}
+
+/* cabeçalho */
+.topo{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:26px}
+.ident{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;
+  border:1px solid var(--linha);background:var(--paper);padding:0;
+  display:flex;align-items:center;justify-content:center}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar span{color:var(--soft);font-size:19px;line-height:1}
+h1{font-size:clamp(21px,5.4vw,26px);line-height:1.15}
+.discos{display:flex;gap:8px;flex:none}
+.disco{width:26px;height:26px;border-radius:50%;border:1px solid var(--linha)}
+.disco[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
+
+.abas{display:flex;gap:20px;margin-top:18px;overflow-x:auto;
+  border-bottom:1px solid var(--linha);scrollbar-width:none;scroll-snap-type:x proximity}
+.abas::-webkit-scrollbar{display:none}
+.aba{flex:0 0 auto;padding:11px 1px;color:var(--soft);border-bottom:2px solid transparent;
+  white-space:nowrap;font-size:15px;scroll-snap-align:start}
+.aba[aria-current=true]{color:var(--hue);border-bottom-color:var(--hue);font-weight:600}
+
+.hint{color:var(--soft);font-size:13px}
+.aviso{background:var(--paper);border:1px solid var(--linha);border-left:3px solid var(--hue);
+  border-radius:4px;padding:12px 14px;margin:16px 0;font-size:14px}
+
+/* tela Hoje */
+.lead{font-size:clamp(22px,6.4vw,29px);line-height:1.34;max-width:24ch;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.faixa{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);
+  padding:20px 0;display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap}
+.faixa h2{font-size:clamp(17px,4.6vw,20px);font-weight:500}
+.btn{border-radius:4px;padding:13px 18px;font-weight:600;font-size:15px;
+  min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+button.cheio{background:var(--hue);color:var(--sobre)}
+button.vazio{border:1px solid var(--linha);color:var(--ink)}
+.link{font-size:14px;color:var(--soft);padding:10px 0;min-height:44px;text-align:left}
+
+.idx{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  padding:17px 0;border-bottom:1px solid var(--linha)}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--hue);flex:none}
+.idx-nome{font-size:17px;flex:1}
+.idx-n{color:var(--soft);font-size:13px}
+
+/* lista de anotações */
+.item{border-bottom:1px solid var(--linha)}
+.item-cab{width:100%;text-align:left;padding:15px 0;display:flex;gap:12px;align-items:baseline}
+.selo{color:var(--soft);font-size:12px;width:66px;flex:none}
+.selo.on{color:var(--hue)}
+.item-tit{font-size:17px;line-height:1.42;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.item-corpo{padding:0 0 18px 78px;line-height:1.7;max-width:60ch}
+.item-corpo>p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){.item-corpo{padding-left:0}}
+.acoes{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.acoes button{font-size:14px;padding:10px 12px;min-height:44px;color:var(--soft)}
+.acoes .guardar{color:var(--hue);font-weight:600;padding-left:0}
+
+/* revisão */
+.deck{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}
+.carta{width:100%;text-align:left;background:var(--paper);border:1px solid var(--linha);
+  border-top:3px solid var(--hue);border-radius:5px;padding:28px 22px;min-height:210px;
+  box-shadow:0 14px 34px -22px var(--brilho);touch-action:pan-y;margin-top:12px}
+.carta-frente{font-size:clamp(19px,5vw,22px);line-height:1.42;max-width:30ch;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.carta-verso{margin-top:18px;padding-top:16px;border-top:1px solid var(--linha);
+  line-height:1.7;max-width:56ch}
+.carta-verso>p{white-space:pre-wrap;overflow-wrap:anywhere}
+.nota{display:flex;gap:10px;margin-top:14px}
+.nota .btn{flex:1}
+
+/* ferramentas da seção */
+.ferr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.ferr .busca{flex:1 1 190px}
+.vazia{font-family:var(--titulo);font-size:19px;color:var(--soft);padding:38px 0;max-width:32ch}
+
+/* painel */
+.veu{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
+.veu.on{display:block}
+.painel{background:var(--paper);border:1px solid var(--linha);border-left:3px solid var(--hue);
+  border-radius:5px;padding:18px;margin-top:14px;display:grid;gap:13px}
+.painel label{display:grid;gap:6px;font-size:13px;color:var(--soft)}
+.painel .fim{display:flex;gap:10px}
+.painel h2{display:none}
+@media(max-width:560px){
+  .painel{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border:0;
+    border-top:3px solid var(--hue);border-radius:16px 16px 0 0;max-height:90vh;
+    overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .painel h2{display:block;font-size:17px;color:var(--ink)}
+  .painel .fim{position:sticky;bottom:0;background:var(--paper);padding-top:8px}
+  .painel .fim .btn{flex:1}
+  .nota{position:sticky;bottom:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="topo">
+    <div class="ident">
+      <button class="avatar" id="btFoto" aria-label="Sua foto"><span>+</span></button>
+      <h1>Caderno de aprendizados</h1>
+    </div>
+    <div class="discos" id="discos"></div>
+  </div>
+  <input type="file" id="arqFoto" accept="image/*" hidden>
+  <nav class="abas" id="abas"></nav>
+</header>
+
+<main class="wrap" id="principal"></main>
+
+<div class="veu" id="veu"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const DIA = 86400000;
+const hoje = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+const PASSOS = [1,2,4,8,16,30,60];
+
+const TEMAS = [
+  ['marmore','Mármore','#7A3B52'],
+  ['estufa','Estufa','#2C6153'],
+  ['entardecer','Entardecer','#4A3E96'],
+  ['vespera','Véspera','#D9A25F']
+];
+
+const FIXAS = [
+  {id:'ingles', label:'Inglês', hue:'#2D6E6A', hueE:'#6FBFB6',
+   f:'Palavra ou expressão', fp:'to look forward to',
+   v:'O que quer dizer, e uma frase sua', vp:"Aguardar algo com expectativa. I'm looking forward to Friday.",
+   m:'Onde você viu', mp:'série, música, aula',
+   vazio:'Comece pela expressão que te travou hoje.'},
+  {id:'afirmacoes', label:'Afirmações', hue:'#A83E63', hueE:'#E8879F',
+   f:'A afirmação', fp:'Eu conduzo meus dias com calma e firmeza.',
+   v:'Por que você precisa dela', vp:'Para lembrar que pressa não é o mesmo que trabalho.',
+   m:'Data ou fase', mp:'dezembro, semana de audiências',
+   vazio:'Escreva a frase que você quer ouvir de manhã.'},
+  {id:'biblia', label:'Estudo bíblico', hue:'#3F55A4', hueE:'#8FA3E8',
+   f:'Versículo ou tema', fp:'Provérbios 3:5-6',
+   v:'O que você entendeu', vp:'Confiar não é deixar de pensar, é deixar de carregar sozinha.',
+   m:'Livro e capítulo', mp:'Provérbios 3',
+   vazio:'Guarde aqui o versículo que falou com você.'},
+  {id:'livros', label:'Livros', hue:'#8A5324', hueE:'#D9A05B',
+   f:'O trecho', fp:'A disciplina é escolher entre o que você quer agora e o que você mais quer.',
+   v:'O que ficou para você', vp:'Vale para os dias em que quero adiar a leitura do processo.',
+   m:'Livro e autor', mp:'Hábitos Atômicos, James Clear',
+   vazio:'Todo livro deixa uma frase. Comece por ela.'},
+  {id:'crescimento', label:'Desenvolvimento pessoal', hue:'#4F7233', hueE:'#9DC46F',
+   f:'A ideia', fp:'Decidir de véspera as três tarefas do dia',
+   v:'Como aplicar na sua rotina', vp:'Antes de fechar o notebook, escolher as três do dia seguinte.',
+   m:'De onde veio', mp:'podcast, mentoria, conversa',
+   vazio:'Anote a ideia que você não quer perder.'},
+  {id:'transito', label:'Trânsito', hue:'#4A5568', hueE:'#A9B4C9',
+   f:'A regra, tese ou julgado', fp:'Resolução 909/22 do CONTRAN',
+   v:'O que ela resolve na prática', vp:'Limita a fiscalização remota às infrações de circulação e conduta.',
+   m:'Onde usar', mp:'recurso à JARI, inicial, audiência',
+   vazio:'Guarde aqui o que você não quer ter que procurar de novo.'}
+];
+
+const CORES = [
+  ['Turquesa','#2D6E6A','#6FBFB6'],['Framboesa','#A83E63','#E8879F'],
+  ['Azul','#3F55A4','#8FA3E8'],['Terra','#8A5324','#D9A05B'],
+  ['Verde','#4F7233','#9DC46F'],['Ameixa','#6B4A8C','#B49AD6'],
+  ['Ocre','#8A6A1F','#D6B45C'],['Ardósia','#4A5568','#A9B4C9']
+];
+
+const PADRAO = {f:'O que você quer lembrar', fp:'', v:'O detalhe, com as suas palavras', vp:'',
+  m:'De onde veio', mp:'livro, aula, conversa', vazio:'Esta aba está vazia. Comece pela primeira anotação.'};
+
+/* ------------------------------------------------------------------ estado */
+const S = {
+  aba:'hoje', itens:[], cfg:{tema:'marmore', foto:'', abas:[]},
+  pronto:false, semDados:false, aviso:'',
+  busca:'', aberto:null, form:null, abaForm:null,
+  rev:null, importando:false, textoImp:'', copiado:false
+};
+let db = null, colAnot = null, docCfg = null;
+
+const secoes = () => FIXAS.concat(S.cfg.abas || []);
+const sec = id => secoes().find(x => x.id === id);
+const corDe = s => s ? (S.cfg.tema === 'vespera' ? s.hueE : s.hue) : 'var(--acento)';
+const campo = (s,k) => (s && s[k]) || PADRAO[k];
+
+/* ------------------------------------------------------------------ gravar */
+async function salvarItem(it){
+  if(!colAnot){ erro('Sem conexão com os dados.'); return; }
+  const {id, ...corpo} = it;
+  try{ await colAnot.doc(id).set(corpo); }
+  catch(e){ erro(e && e.code === 'quota_exceeded' ? 'O caderno atingiu o limite de espaço.' : 'Não consegui salvar agora.'); }
+}
+async function apagarItem(id){
+  if(!colAnot) return;
+  try{ await colAnot.doc(id).delete(); }catch(e){ erro('Não consegui apagar agora.'); }
+}
+async function salvarCfg(mud){
+  S.cfg = Object.assign({}, S.cfg, mud);
+  pintarTema(); desenhar();
+  if(!docCfg) return;
+  try{ await docCfg.set(S.cfg); }catch(e){ erro('Não consegui guardar essa preferência.'); }
+}
+function erro(t){ S.aviso = t; desenhar(); setTimeout(()=>{ if(S.aviso===t){ S.aviso=''; desenhar(); } }, 6000); }
+
+/* -------------------------------------------------------------------- tema */
+function pintarTema(){
+  document.documentElement.setAttribute('data-tema', S.cfg.tema || 'marmore');
+}
+
+/* ------------------------------------------------- leitura do texto copiado */
+function interpretar(txt){
+  const linhas = String(txt||'').replace(/\r/g,'').split('\n');
+  const porRotulo = {};
+  secoes().forEach(x => porRotulo[x.label.trim().toUpperCase()] = x.id);
+
+  const achados = []; const novos = [];
+  let secAtual = null, item = null, vazias = 0;
+  const fechar = () => { if(item){ achados.push(item); item = null; } };
+  const adiante = i => { for(let k=i+1;k<linhas.length;k++){ if(linhas[k].trim()!=='') return linhas[k].trim(); } return ''; };
+  const ehTitulo = (l,i) => l.length<=60 && !l.startsWith('- ') && l===l.toUpperCase()
+    && /[A-ZÀ-ÝÇ]/.test(l) && adiante(i).startsWith('- ');
+
+  linhas.forEach((bruta,i) => {
+    const l = bruta.trim();
+    if(l===''){ vazias++; if(item) item.corpo.push(''); return; }
+    if(i<3 && /^Caderno de aprendizados/i.test(l)){ vazias=0; return; }
+    if(ehTitulo(l,i) && (porRotulo[l] || vazias>=2)){
+      fechar(); secAtual = l;
+      if(!porRotulo[secAtual] && novos.indexOf(secAtual)===-1) novos.push(secAtual);
+      vazias=0; return;
+    }
+    if(l.startsWith('- ') && (vazias>=1 || !item)){
+      fechar(); item = {secao:secAtual, front:l.slice(2).trim(), corpo:[]}; vazias=0; return;
+    }
+    if(item) item.corpo.push(bruta.startsWith('  ') ? bruta.slice(2) : bruta);
+    vazias=0;
+  });
+  fechar();
+
+  const abasNovas = novos.map((nome,i) => {
+    const c = CORES[(secoes().length + i) % CORES.length];
+    const a = {id:'aba-'+uid(), label:nome.charAt(0)+nome.slice(1).toLowerCase(),
+      hue:c[1], hueE:c[2], propria:true};
+    porRotulo[nome] = a.id;
+    return a;
+  });
+
+  const bons = achados.filter(x => x.front);
+  const base = Date.now() - bons.length*1000;
+  const itens = bons.map((x,i) => {
+    const corpo = x.corpo.slice();
+    while(corpo.length && corpo[corpo.length-1].trim()==='') corpo.pop();
+    while(corpo.length && corpo[0].trim()==='') corpo.shift();
+    let meta = '';
+    const u = corpo.length ? corpo[corpo.length-1].trim() : '';
+    if(u.length>2 && u.charAt(0)==='(' && u.charAt(u.length-1)===')'){
+      meta = u.slice(1,-1).trim(); corpo.pop();
+      while(corpo.length && corpo[corpo.length-1].trim()==='') corpo.pop();
+    }
+    return {id:uid(), section:porRotulo[x.secao] || FIXAS[0].id, front:x.front,
+      back:corpo.join('\n'), meta:meta, created:base+i*1000, box:0, next:hoje(), starred:false};
+  });
+  return {itens, abasNovas};
+}
+
+async function importar(lidos){
+  if(!colAnot) return;
+  S.importando = 'gravando'; S.impFeitos = 0; S.impTotal = lidos.itens.length; desenhar();
+  try{
+    for(const velho of S.itens){ await colAnot.doc(velho.id).delete(); }
+    if(lidos.abasNovas.length) await salvarCfg({abas:(S.cfg.abas||[]).concat(lidos.abasNovas)});
+    for(const it of lidos.itens){
+      const {id, ...corpo} = it;
+      await colAnot.doc(id).set(corpo);
+      S.impFeitos++;
+      if(S.impFeitos % 10 === 0) desenhar();
+    }
+    S.importando = false; S.textoImp = ''; S.aba = 'hoje'; desenhar();
+  }catch(e){
+    S.importando = false;
+    erro(e && e.code === 'quota_exceeded' ? 'O caderno atingiu o limite de espaço.' : 'A importação parou no meio. Tente de novo.');
+  }
+}
+
+/* ------------------------------------------------------------------- texto */
+function textoDeTudo(){
+  const d = new Date().toLocaleDateString('pt-BR');
+  let out = 'Caderno de aprendizados, cópia de ' + d;
+  secoes().forEach(s => {
+    const lista = S.itens.filter(e => e.section === s.id).slice().sort((a,b)=>a.created-b.created);
+    if(!lista.length) return;
+    out += '\n\n\n' + s.label.toUpperCase();
+    lista.forEach(e => {
+      out += '\n\n- ' + e.front;
+      if(e.back) out += '\n  ' + e.back;
+      if(e.meta) out += '\n  (' + e.meta + ')';
+    });
+  });
+  return out;
+}
+
+/* ----------------------------------------------------------------- desenho */
+function desenhar(){
+  // discos de tema
+  $('discos').innerHTML = TEMAS.map(([k,nome,cor]) =>
+    `<button class="disco" data-paleta="${k}" title="${esc(nome)}" aria-label="Paleta ${esc(nome)}"
+      aria-pressed="${S.cfg.tema===k}" style="background:${cor}"></button>`).join('');
+
+  // foto
+  const bt = $('btFoto');
+  bt.innerHTML = S.cfg.foto ? `<img src="${esc(S.cfg.foto)}" alt="">` : '<span>+</span>';
+
+  // abas
+  const todas = [{id:'hoje', label:'Hoje'}].concat(secoes());
+  $('abas').innerHTML = todas.map(s => {
+    const cor = s.id==='hoje' ? 'var(--acento)' : corDe(s);
+    return `<button class="aba" data-aba="${esc(s.id)}" aria-current="${S.aba===s.id}"
+      style="--hue:${cor}">${esc(s.label)}</button>`;
+  }).join('');
+
+  const m = $('principal');
+  const av = S.aviso ? `<div class="aviso">${esc(S.aviso)}</div>` : '';
+
+  if(!S.pronto){ m.innerHTML = av + '<p class="hint" style="padding-top:24px">Abrindo seu caderno...</p>'; return; }
+  if(S.rev){ m.innerHTML = av + telaRevisao(); return; }
+  if(S.aba === 'hoje'){ m.innerHTML = av + telaHoje(); return; }
+  m.innerHTML = av + telaSecao();
+}
+
+function telaHoje(){
+  const afs = S.itens.filter(e => e.section === 'afirmacoes');
+  const af = afs.length ? afs[Math.floor(hoje()/DIA) % afs.length] : null;
+  const venc = S.itens.filter(e => (e.next||0) <= hoje());
+
+  let h = `<section style="padding:24px 0 30px">
+    <p class="serif lead">${esc(af ? af.front : 'Sua primeira afirmação aparece aqui, em letras grandes, todo dia.')}</p>
+    <p class="hint" style="margin-top:14px">${af ? 'Sua afirmação de hoje' : 'Escreva uma na aba Afirmações'}</p>
+  </section>
+
+  <section class="faixa">
+    <div>
+      <h2 class="serif">${venc.length ? venc.length + (venc.length===1?' anotação pede':' anotações pedem') + ' revisão' : 'Nada vencido para revisar hoje'}</h2>
+      <p class="hint" style="margin-top:6px">${venc.length ? 'O que você acerta volta mais tarde. O que falha volta amanhã.' : 'Você pode revisar mesmo assim, quando quiser.'}</p>
+    </div>
+    <button class="btn cheio" data-acao="revisar" ${S.itens.length?'':'disabled style="opacity:.5"'}>
+      ${venc.length ? 'Revisar agora' : 'Revisar mesmo assim'}
+    </button>
+  </section>
+
+  <section style="padding-top:22px">`;
+
+  secoes().forEach(s => {
+    const n = S.itens.filter(e => e.section === s.id).length;
+    h += `<button class="idx" data-aba="${esc(s.id)}" style="--hue:${corDe(s)}">
+      <span class="ponto"></span>
+      <span class="serif idx-nome">${esc(s.label)}</span>
+      <span class="idx-n">${n ? n + (n===1?' anotação':' anotações') : 'vazio'}</span>
+    </button>`;
+  });
+  h += `<button class="idx" data-acao="nova-aba" style="--hue:var(--soft)">
+      <span class="ponto" style="opacity:.45"></span>
+      <span class="serif idx-nome" style="color:var(--soft)">Criar uma aba</span>
+    </button></section>`;
+
+  if(S.itens.length){
+    h += `<section style="padding-top:22px">
+      <button class="link" data-acao="copiar" style="padding-right:12px">${S.copiado?'Copiado':'Copiar todas as anotações'}</button>
+      <span class="hint">${S.itens.length} no caderno</span>
+    </section>`;
+  }
+
+  h += secaoImportar();
+
+  if(S.cfg.foto) h += `<button class="link" data-acao="tirar-foto">Remover minha foto</button>`;
+  return h;
+}
+
+function secaoImportar(){
+  if(S.importando === 'gravando'){
+    return `<section style="padding-top:16px"><p class="hint">Trazendo as anotações: ${S.impFeitos} de ${S.impTotal}. Não feche esta tela.</p></section>`;
+  }
+  if(!S.importando){
+    return `<section style="padding-top:6px"><button class="link" data-acao="abrir-import">Trazer anotações de outro caderno</button></section>`;
+  }
+  const lido = S.textoImp.trim() ? interpretar(S.textoImp) : null;
+  let resumo = '';
+  if(lido && lido.itens.length){
+    const nomes = {}; secoes().concat(lido.abasNovas).forEach(x => nomes[x.id] = x.label);
+    const conta = {}; lido.itens.forEach(e => conta[e.section] = (conta[e.section]||0)+1);
+    resumo = `<div style="margin-top:12px"><p style="font-weight:600">${lido.itens.length} ${lido.itens.length===1?'anotação encontrada':'anotações encontradas'}</p>`
+      + Object.keys(conta).map(id => `<p class="hint">${esc(nomes[id]||'Sem aba')}: ${conta[id]}</p>`).join('')
+      + (lido.abasNovas.length ? `<p class="hint" style="margin-top:6px">Abas que serão criadas: ${esc(lido.abasNovas.map(a=>a.label).join(', '))}</p>` : '')
+      + '</div>';
+  } else if(S.textoImp.trim()){
+    resumo = `<p class="hint" style="margin-top:12px">Não reconheci nenhuma anotação nesse texto. Confira se colou o texto inteiro.</p>`;
+  }
+  const ok = lido && lido.itens.length;
+  return `<section style="padding-top:16px">
+    <p class="serif" style="font-size:17px;margin-bottom:8px">Trazer anotações de outro caderno</p>
+    <p class="hint" style="margin-bottom:10px">No caderno antigo, toque em "Copiar todas as anotações" e cole aqui. Isso troca tudo o que está neste caderno pelo que você colar.</p>
+    <textarea id="areaImp" placeholder="Cole aqui o texto copiado" style="min-height:120px">${esc(S.textoImp)}</textarea>
+    ${resumo}
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn cheio" data-acao="fazer-import" ${ok?'':'disabled style="opacity:.5"'}>Trazer para cá</button>
+      <button class="btn vazio" data-acao="cancelar-import">Cancelar</button>
+    </div>
+  </section>`;
+}
+
+function telaSecao(){
+  const s = sec(S.aba);
+  if(!s) return '';
+  const termo = S.busca.trim().toLowerCase();
+  let lista = S.itens.filter(e => e.section === s.id);
+  if(termo) lista = lista.filter(e => [e.front,e.back,e.meta].join(' ').toLowerCase().includes(termo));
+  lista = lista.slice().sort((a,b) => (b.starred?1:0)-(a.starred?1:0) || b.created-a.created);
+
+  let h = `<div style="padding-top:20px;--hue:${corDe(s)}">
+    <div class="ferr">
+      <div class="busca"><input id="busca" value="${esc(S.busca)}" placeholder="Buscar em ${esc(s.label.toLowerCase())}" aria-label="Buscar"></div>
+      <button class="btn cheio" data-acao="nova">Nova anotação</button>
+    </div>`;
+
+  if(S.form) h += painelAnotacao(s);
+
+  if(!lista.length && !S.form){
+    h += `<p class="vazia">${esc(termo ? 'Nada com esse termo por aqui.' : campo(s,'vazio'))}</p>`;
+  } else {
+    h += '<div style="margin-top:12px">';
+    lista.forEach(e => {
+      const d = new Date(e.created);
+      const data = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+      h += `<div class="item">
+        <button class="item-cab" data-abrir="${esc(e.id)}">
+          <span class="selo${e.starred?' on':''}">${e.starred?'guardada':data}</span>
+          <span class="serif item-tit">${esc(e.front)}</span>
+        </button>`;
+      if(S.aberto === e.id){
+        h += `<div class="item-corpo">
+          <p>${e.back ? esc(e.back) : 'Sem nada no verso ainda.'}</p>
+          ${e.meta ? `<p class="hint" style="margin-top:10px">${esc(e.meta)}</p>` : ''}
+          <div class="acoes">
+            <button class="guardar" data-guardar="${esc(e.id)}">${e.starred?'Tirar dos guardados':'Guardar'}</button>
+            <button data-editar="${esc(e.id)}">Editar</button>
+            <button data-apagar="${esc(e.id)}">Apagar</button>
+          </div>
+        </div>`;
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+
+  if(s.propria) h += `<button class="link" data-acao="editar-aba" style="margin-top:8px">Renomear ou apagar esta aba</button>`;
+  if(S.abaForm) h += painelAba();
+  h += '</div>';
+  return h;
+}
+
+function painelAnotacao(s){
+  const f = S.form;
+  return `<div class="painel">
+    <h2 class="serif">${f.novo ? 'Nova anotação em ' + esc(s.label.toLowerCase()) : 'Editar anotação'}</h2>
+    <label>${esc(campo(s,'f'))}
+      <textarea id="cFront" placeholder="${esc(campo(s,'fp'))}" style="min-height:62px">${esc(f.front)}</textarea></label>
+    <label>${esc(campo(s,'v'))}
+      <textarea id="cBack" placeholder="${esc(campo(s,'vp'))}">${esc(f.back)}</textarea></label>
+    <label>${esc(campo(s,'m'))}
+      <input id="cMeta" value="${esc(f.meta)}" placeholder="${esc(campo(s,'mp'))}"></label>
+    <div class="fim">
+      <button class="btn cheio" data-acao="salvar-anotacao">Salvar no caderno</button>
+      <button class="btn vazio" data-acao="cancelar-anotacao">Cancelar</button>
+    </div>
+  </div>`;
+}
+
+function painelAba(){
+  const a = S.abaForm;
+  const quantas = a.id ? S.itens.filter(e => e.section === a.id).length : 0;
+  return `<div class="painel" style="--hue:${a.hue}">
+    <h2 class="serif">${a.id ? 'Editar aba' : 'Nova aba'}</h2>
+    <label>Nome da aba<input id="cAba" value="${esc(a.label)}" placeholder="Culinária, viagens, oratória..."></label>
+    <label>Cor<div class="discos" style="flex-wrap:wrap;margin-top:2px">
+      ${CORES.map(c => `<button class="disco" data-cor="${c[1]}" title="${esc(c[0])}" aria-label="${esc(c[0])}"
+        aria-pressed="${a.hue===c[1]}" style="background:${c[1]}"></button>`).join('')}
+    </div></label>
+    <div class="fim">
+      <button class="btn cheio" data-acao="salvar-aba">${a.id?'Salvar aba':'Criar aba'}</button>
+      <button class="btn vazio" data-acao="cancelar-aba">Cancelar</button>
+    </div>
+    ${a.id ? `<div><button class="link" data-acao="${a.confirmar?'apagar-aba':'quer-apagar'}" ${a.confirmar?'style="font-weight:600"':''}>
+      ${a.confirmar ? (quantas ? 'Apagar mesmo assim, junto com ' + quantas + (quantas===1?' anotação':' anotações') : 'Apagar mesmo assim') : 'Apagar esta aba'}
+    </button></div>` : ''}
+  </div>`;
+}
+
+function telaRevisao(){
+  const r = S.rev;
+  if(r.i >= r.baralho.length){
+    return `<div style="padding:64px 0;text-align:center">
+      <p class="serif" style="font-size:22px">Revisão feita.</p>
+      <p class="hint" style="margin-top:10px">Volte amanhã: as que você errou já estão na fila.</p>
+      <button class="btn vazio" style="margin-top:20px" data-acao="sair-revisao">Voltar ao caderno</button>
+    </div>`;
+  }
+  const it = r.baralho[r.i];
+  const s = sec(it.section) || {label:'', hue:'#888', hueE:'#888'};
+  return `<div style="padding-top:20px;--hue:${corDe(s)}">
+    <div class="deck"><span style="color:${corDe(s)};font-weight:600">${esc(s.label)}</span><span>${r.i+1} de ${r.baralho.length}</span></div>
+    <button class="carta" data-acao="virar">
+      <p class="serif carta-frente">${esc(it.front)}</p>
+      ${r.aberta
+        ? `<div class="carta-verso"><p>${it.back ? esc(it.back) : 'Sem anotação no verso.'}</p>
+           ${it.meta ? `<p class="hint" style="margin-top:10px">${esc(it.meta)}</p>` : ''}</div>`
+        : `<p class="hint" style="margin-top:20px">Tente lembrar, depois toque para ver.</p>`}
+    </button>
+    <div class="nota">
+      <button class="btn vazio" data-nota="0">Ainda não</button>
+      <button class="btn cheio" data-nota="1">Lembrei</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px">
+      <span class="hint" style="padding-top:10px">${r.aberta?'No celular, deslize para o lado':''}</span>
+      <button class="link" data-acao="sair-revisao">Sair da revisão</button>
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------- ações */
+function guardarCampos(){
+  if(S.form){
+    const a = $('cFront'), b = $('cBack'), c = $('cMeta');
+    if(a) S.form.front = a.value;
+    if(b) S.form.back = b.value;
+    if(c) S.form.meta = c.value;
+  }
+  if(S.abaForm){ const n = $('cAba'); if(n) S.abaForm.label = n.value; }
+  const t = $('areaImp'); if(t) S.textoImp = t.value;
+  const bu = $('busca'); if(bu) S.busca = bu.value;
+}
+
+function notar(ok){
+  const r = S.rev; const it = r.baralho[r.i];
+  const box = ok ? Math.min((it.box||0)+1, PASSOS.length-1) : 0;
+  salvarItem(Object.assign({}, it, {box:box, next:hoje()+PASSOS[box]*DIA}));
+  r.i++; r.aberta = false; desenhar();
+}
+
+document.addEventListener('click', ev => {
+  const alvo = t => ev.target.closest(t);
+  let el;
+
+  if((el = alvo('[data-paleta]'))){ salvarCfg({tema:el.dataset.paleta}); return; }
+  if((el = alvo('[data-cor]'))){
+    guardarCampos(); const c = CORES.find(x => x[1] === el.dataset.cor);
+    S.abaForm.hue = c[1]; S.abaForm.hueE = c[2]; desenhar(); return;
+  }
+  if((el = alvo('[data-aba]'))){
+    guardarCampos(); S.aba = el.dataset.aba; S.aberto = null; S.form = null;
+    S.abaForm = null; S.busca = ''; scrollTo(0,0); desenhar(); return;
+  }
+  if((el = alvo('[data-abrir]'))){
+    guardarCampos(); S.aberto = S.aberto === el.dataset.abrir ? null : el.dataset.abrir; desenhar(); return;
+  }
+  if((el = alvo('[data-guardar]'))){
+    const it = S.itens.find(x => x.id === el.dataset.guardar);
+    if(it) salvarItem(Object.assign({}, it, {starred: !it.starred}));
+    return;
+  }
+  if((el = alvo('[data-editar]'))){
+    const it = S.itens.find(x => x.id === el.dataset.editar);
+    if(it){ S.form = Object.assign({}, it); S.form.novo = false; desenhar(); }
+    return;
+  }
+  if((el = alvo('[data-apagar]'))){ apagarItem(el.dataset.apagar); return; }
+  if((el = alvo('[data-nota]'))){ notar(el.dataset.nota === '1'); return; }
+
+  if((el = alvo('[data-acao]'))){
+    const a = el.dataset.acao;
+    guardarCampos();
+    if(a === 'revisar'){
+      const b = (S.itens.filter(e => (e.next||0) <= hoje()).length ? S.itens.filter(e => (e.next||0) <= hoje()) : S.itens).slice();
+      for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; }
+      S.rev = {baralho:b, i:0, aberta:false};
+    }
+    else if(a === 'virar'){ if(!S.deslizou) S.rev.aberta = !S.rev.aberta; S.deslizou = false; }
+    else if(a === 'sair-revisao'){ S.rev = null; }
+    else if(a === 'nova'){ S.form = {id:uid(), section:S.aba, front:'', back:'', meta:'',
+        created:Date.now(), box:0, next:hoje(), starred:false, novo:true}; }
+    else if(a === 'salvar-anotacao'){
+      if(S.form.front.trim()){
+        const {novo, ...corpo} = S.form; salvarItem(corpo); S.form = null;
+      }
+    }
+    else if(a === 'cancelar-anotacao'){ S.form = null; }
+    else if(a === 'nova-aba'){
+      S.abaForm = {label:'', hue:CORES[0][1], hueE:CORES[0][2]};
+      S.aba = S.aba === 'hoje' ? FIXAS[0].id : S.aba;
+    }
+    else if(a === 'editar-aba'){ S.abaForm = Object.assign({}, sec(S.aba)); }
+    else if(a === 'salvar-aba'){
+      const f = S.abaForm;
+      if(f.label.trim()){
+        if(f.id){
+          salvarCfg({abas:(S.cfg.abas||[]).map(x => x.id===f.id ? Object.assign({}, x, {label:f.label.trim(), hue:f.hue, hueE:f.hueE}) : x)});
+        } else {
+          const nova = {id:'aba-'+uid(), label:f.label.trim(), hue:f.hue, hueE:f.hueE, propria:true};
+          salvarCfg({abas:(S.cfg.abas||[]).concat([nova])});
+          S.aba = nova.id;
+        }
+        S.abaForm = null;
+      }
+    }
+    else if(a === 'cancelar-aba'){ S.abaForm = null; }
+    else if(a === 'quer-apagar'){ S.abaForm.confirmar = true; }
+    else if(a === 'apagar-aba'){
+      const id = S.abaForm.id;
+      S.itens.filter(e => e.section === id).forEach(e => apagarItem(e.id));
+      salvarCfg({abas:(S.cfg.abas||[]).filter(x => x.id !== id)});
+      S.abaForm = null; S.aba = 'hoje';
+    }
+    else if(a === 'copiar'){
+      const txt = textoDeTudo();
+      navigator.clipboard.writeText(txt).then(() => {
+        S.copiado = true; desenhar(); setTimeout(() => { S.copiado = false; desenhar(); }, 2600);
+      }).catch(() => { S.importando = true; S.textoImp = txt; desenhar(); });
+    }
+    else if(a === 'abrir-import'){ S.importando = true; }
+    else if(a === 'cancelar-import'){ S.importando = false; S.textoImp = ''; }
+    else if(a === 'fazer-import'){ const lido = interpretar(S.textoImp); if(lido.itens.length) importar(lido); return; }
+    else if(a === 'tirar-foto'){ salvarCfg({foto:''}); return; }
+    desenhar();
+    return;
+  }
+}, false);
+
+document.addEventListener('input', ev => {
+  if(ev.target.id === 'busca'){ S.busca = ev.target.value; const v = S.busca; desenhar();
+    const b = $('busca'); if(b){ b.focus(); b.setSelectionRange(v.length, v.length); } }
+  if(ev.target.id === 'areaImp'){ S.textoImp = ev.target.value;
+    const pos = ev.target.selectionStart; desenhar();
+    const t = $('areaImp'); if(t){ t.focus(); t.setSelectionRange(pos,pos); } }
+}, false);
+
+/* deslizar na revisão */
+let xIni = null;
+document.addEventListener('touchstart', e => { xIni = e.touches[0].clientX; S.deslizou = false; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if(xIni === null || !S.rev || !S.rev.aberta) { xIni = null; return; }
+  if(!e.target.closest('.carta')) { xIni = null; return; }
+  const dx = e.changedTouches[0].clientX - xIni; xIni = null;
+  if(Math.abs(dx) > 70){ S.deslizou = true; notar(dx > 0); }
+}, {passive:true});
+
+/* foto */
+$('btFoto').addEventListener('click', () => $('arqFoto').click());
+$('arqFoto').addEventListener('change', ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if(!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const L = 180, c = document.createElement('canvas');
+      c.width = L; c.height = L;
+      const lado = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width-lado)/2, (img.height-lado)/2, lado, lado, 0, 0, L, L);
+      salvarCfg({foto:c.toDataURL('image/jpeg', .82)});
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+});
+
+/* -------------------------------------------------------------------- dados */
+pintarTema(); desenhar();
+(async () => {
+  db = (window.claude && window.claude.use) ? await window.claude.use('db') : null;
+  if(!db){
+    S.pronto = true; S.semDados = true;
+    S.aviso = 'Abra o caderno estando logada na sua conta do Claude para ver e salvar as anotações.';
+    desenhar(); return;
+  }
+  colAnot = db.collection('anotacoes');
+  docCfg = db.doc('config/geral');
+
+  const relogio = setTimeout(() => {
+    if(!S.pronto){ S.aviso = 'Os dados estão demorando para carregar. Confira a internet.'; desenhar(); }
+  }, 10000);
+
+  docCfg.onSnapshot(snap => {
+    if(snap.exists){
+      const d = snap.data();
+      S.cfg = {tema: d.tema || 'marmore', foto: d.foto || '', abas: Array.isArray(d.abas) ? d.abas : []};
+      pintarTema();
+    }
+    desenhar();
+  }, () => {});
+
+  colAnot.onSnapshot(snap => {
+    S.itens = snap.docs.map(d => Object.assign({id:d.id}, d.data()));
+    S.pronto = true;
+    if(!snap.metadata.fromCache){ clearTimeout(relogio); if(S.aviso.startsWith('Os dados')) S.aviso = ''; }
+    desenhar();
+  }, () => {
+    clearTimeout(relogio); S.pronto = true;
+    S.aviso = 'Não consegui carregar as anotações agora.'; desenhar();
+  });
+})();
+}
+</script>
+</body>
+</html>
+
+</body></html>

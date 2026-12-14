@@ -1,0 +1,39 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trazer meus dados</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.APP_ID="importar"</script><script src="../shim.js"></script>
+<style>
+:root{--bg:#f3f3f6;--card:#fff;--fg:#18181b;--muted:#71717a;--line:#dcdae2;--accent:#d63fe0;--ok:#1c6b2a;--bad:#a3382f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:32px 16px}
+main{max-width:520px;margin:0 auto;background:var(--card);border-radius:18px;padding:26px 22px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:24px}p{margin:0;color:var(--muted)}
+label.btn{display:block;text-align:center;background:var(--accent);color:#fff;font-weight:700;border-radius:12px;padding:15px;cursor:pointer}
+input[type=file]{display:none}#log{font-size:15px;white-space:pre-line}.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+</style></head><body><main>
+<h1>Trazer meus dados</h1>
+<p>Escolha o arquivo <b>Backup dos meus apps.json</b>. Tudo o que estava no Caderno, no Meus Custos, no Meu Humor e no Meu Inglês vai para os apps novos. Pode repetir sem medo: nada fica duplicado.</p>
+<label class="btn" for="arq">Escolher o arquivo</label><input type="file" id="arq" accept=".json,application/json">
+<div id="log"></div>
+</main>
+<script>
+const log=(t,c)=>{const p=document.createElement('div');if(c)p.className=c;p.textContent=t;document.getElementById('log').appendChild(p)};
+document.getElementById('arq').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;document.getElementById('log').textContent='';
+  await window.claude.use('db');const sb=window.__sb;
+  let b;try{b=JSON.parse(await f.text())}catch(x){return log('Esse arquivo não é o backup. Confira o arquivo escolhido.','bad')}
+  const docs=(b.docs||[]).map(d=>({app:d.app,col:d.col,id:d.id,data:d.data,updated_at:new Date().toISOString()}));
+  if(!docs.length)return log('Não achei dados nesse arquivo.','bad');
+  log('Enviando '+docs.length+' registros...');
+  const pequenos=docs.filter(d=>d.col!=='arquivos'),grandes=docs.filter(d=>d.col==='arquivos');
+  let feitos=0;
+  try{
+    for(let i=0;i<pequenos.length;i+=100){const r=await sb.from('docs').upsert(pequenos.slice(i,i+100));if(r.error)throw r.error;feitos+=Math.min(100,pequenos.length-i)}
+    log('Anotações, custos, humor e inglês: '+feitos+' registros.');
+    let n=0;for(const d of grandes){const r=await sb.from('docs').upsert(d);if(r.error)throw r.error;n++;}
+    log('Comprovantes: '+n+'.');
+    const c=await sb.from('docs').select('app',{count:'exact',head:true});
+    log('Pronto! '+(c.count??(feitos+n))+' registros guardados. Pode fechar esta página e abrir os apps.','ok');
+  }catch(x){log('Parou no meio: '+(x.message||x)+'. Tente escolher o arquivo de novo.','bad')}
+});
+</script></body></html>

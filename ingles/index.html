@@ -1,0 +1,675 @@
+<!doctype html><html><head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu Inglês"><meta name="theme-color" content="#f3f3f6"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>window.APP_ID="ingles"</script><script src="../shim.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Meu Inglês</title>
+<meta name="claude:search" content="App de treino de inglês em trilha de unidades, com palavras, frases para montar e traduzir e questões de gramática que explicam o erro. A dificuldade sobe a cada acerto, parecido com o Duolingo. Visual branco, preto e magenta, feito para o celular.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: coluna única de celular; trilha de unidades na home, uma pergunta por tela no treino */
+:root{--bg:#f3f3f6;--card:#ffffff;--fg:#18181b;--muted:#71717a;--line:#dcdae2;--accent:#d63fe0;--accent-fg:#7a1584;--on-accent:#ffffff;--soft:#f8e4fa;--ok:#1c3606;--ok-bg:#a6cc63;--bad:#a3382f;--bad-bg:#f7dfdb;
+--display:'Fraunces',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1e1e22;--fg:#f4f4f5;--muted:#a1a1aa;--line:#3a3a42;--accent:#c93fd4;--accent-fg:#f3c2f7;--on-accent:#ffffff;--soft:#3a1f3e;--ok:#e2f6cc;--ok-bg:#3d6a1f;--bad:#f0a096;--bad-bg:#45231f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1e1e22;--fg:#f4f4f5;--muted:#a1a1aa;--line:#3a3a42;--accent:#c93fd4;--accent-fg:#f3c2f7;--on-accent:#ffffff;--soft:#3a1f3e;--ok:#e2f6cc;--ok-bg:#3d6a1f;--bad:#f0a096;--bad-bg:#45231f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body);padding-inline:18px;padding-block:22px 40px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,.term{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.05}
+h2{font-size:21px}
+.sub{color:var(--muted);margin:6px 0 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stats{display:flex;gap:10px}
+.stat{flex:1;min-width:0;border-top:2px solid var(--accent);padding-top:8px}
+.stat b{display:block;font:600 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cta{background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;padding:17px 20px;font-weight:700;font-size:18px;width:100%}
+.cta:disabled{opacity:.45;cursor:default}
+.ghost{background:none;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:600}
+.units{display:flex;flex-direction:column}
+.unit{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 0;width:100%}
+.unit:first-child{border-top:1px solid var(--line)}
+.unit .n{font:600 19px/1.2 var(--display)}
+.unit .t{font-size:13px;color:var(--muted)}
+.unit .pct{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent-fg)}
+.unit[disabled]{opacity:.5;cursor:default}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.add{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;width:100%}
+.top{display:flex;align-items:center;gap:14px}
+.top .bar{flex:1;margin:0;height:9px}
+.x{background:none;border:0;font-size:26px;line-height:1;padding:4px 8px;color:var(--muted)}
+.kind{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-fg);font-weight:700;margin:0}
+.ask{color:var(--muted);margin:4px 0 0}
+.term{font-size:32px;line-height:1.15;margin-top:14px;overflow-wrap:anywhere}
+.hint{color:var(--muted);letter-spacing:.2em;margin:8px 0 0}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;text-align:left;font-weight:500;font-size:17px}
+.opt.sel{border-color:var(--accent)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.slot{min-height:58px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px;align-content:flex-start}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:600}
+.fb{border-radius:14px;padding:14px 16px}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}
+.fb.no{background:var(--bad-bg);color:var(--bad)}
+.fb b{display:block;font-size:17px}
+.fb p{margin:4px 0 0;color:var(--fg)}
+.fb p.mine{margin-top:12px;padding-top:12px;border-top:1px solid var(--bad)}.fb p.mine b{display:inline;font-size:inherit;color:var(--bad)}
+.q{display:flex;flex-direction:column;gap:18px}
+.big{font:600 56px/1 var(--display);color:var(--accent-fg)}
+.cap{display:inline-block}.term::first-letter,.cap::first-letter,.hint::first-letter{text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap" id="home">
+  <header>
+    <h1>Meu Inglês</h1>
+    <p class="sub" id="greet"></p>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="stStreak">0</b><span>dias seguidos</span></div>
+    <div class="stat"><b id="stKnown">0</b><span>dominadas</span></div>
+    <div class="stat"><b id="stXp">0</b><span>pontos</span></div>
+  </div>
+  <button class="cta" id="go">Treinar agora</button>
+  <p class="sub" id="sync" style="margin:-12px 0 0;font-size:13px"></p>
+  <section>
+    <h2>Sua trilha</h2>
+    <p class="sub">Cada unidade libera quando a anterior chega a 50%. Toque em uma para treinar só ela.</p>
+    <div class="units" id="units" style="margin-top:14px"></div>
+  </section>
+  <section class="add">
+    <h2>Aprendi uma palavra nova</h2>
+    <p class="sub" style="margin:0">Coloque aqui o que anotar no caderno. Ela entra nos próximos treinos.</p>
+    <div class="row">
+      <input type="text" id="newEn" placeholder="Em inglês" autocapitalize="off" autocomplete="off">
+      <input type="text" id="newPt" placeholder="Em português" autocomplete="off">
+    </div>
+    <button class="ghost" id="addBtn">Adicionar</button>
+    <p class="sub" id="addMsg" style="margin:0"></p>
+  </section>
+</div>
+
+<div class="wrap" id="play" hidden>
+  <div class="top"><button class="x" id="quit" aria-label="Sair do treino">×</button><div class="bar"><i id="prog" style="width:0"></i></div></div>
+  <div class="q" id="q"></div>
+</div>
+
+<div class="wrap" id="done" hidden>
+  <header><p class="kind">Treino concluído</p><div class="big" id="dScore"></div><p class="sub" id="dMsg"></p></header>
+  <div class="q" id="dList"></div>
+  <button class="cta" id="again">Treinar mais uma</button>
+  <button class="ghost" id="back">Voltar para a trilha</button>
+</div>
+
+<script>
+const P=(t)=>t.trim().split('\n').map(l=>{const[a,b,c]=l.trim().split('|');return{en:a,pt:b,alt:c?c.split(';'):[]}});
+const G=(t)=>t.trim().split('\n').map(l=>{const[q,o,why]=l.trim().split('|');const os=o.split(';');return{q,o:os,a:os[0],why}});
+const ERR={
+"I want the ___ dress.":{another:"Another é mais um ou um qualquer e não vem depois de the. O outro específico é the other.",others:"Others é plural e fica sozinho (the others). Antes de dress é other."},
+"Can I have ___ cup of coffee?":{other:"Other no singular precisa do the antes (the other cup). Para pedir mais uma, é another.",others:"Others é plural e não vem antes de cup. Mais uma xícara é another cup."},
+"I go to work ___ car.":{for:"For indica finalidade ou duração (for two hours). Meio de transporte é by.",of:"Of liga duas coisas (a cup of coffee). Meio de transporte é by."},
+"I waited ___ two hours.":{by:"By indica meio, autor ou prazo (by car, by tomorrow). Para quanto tempo durou, é for.",of:"Of liga duas coisas e não indica duração. Para quanto tempo durou, é for."},
+"___ many people here.":{"There is":"There is é para uma coisa só. Many people é plural, então é there are.","They are":"They are quer dizer eles são ou estão. Para dizer que existe ou tem, é there are."},
+"Yesterday I ___ a cake.":{eat:"Eat é presente. Yesterday pede o passado: ate.",eated:"Eat é irregular e não ganha -ed. O passado é ate."},
+"___ you studying a lot?":{Do:"Do é para o presente simples, com o verbo sem -ing (Do you study?). Com studying é Are.",Is:"Is é para he, she e it. Com you é are."},
+"I study ___ English.":{"a lot":"A lot sozinho fica no fim da frase (I study a lot). Antes de English precisa do of: a lot of.",very:"Very vem antes de adjetivo (very kind), não antes de coisas."},
+"He is ___ kind.":{"a lot":"A lot fica depois do verbo ou vem com of antes de coisas. Antes de adjetivo é very.",much:"Much é para coisas que não se contam (much water). Antes de adjetivo é very."},
+"I will ___ there tomorrow.":{am:"Am é presente. Depois de will o verbo fica na forma simples: be.",was:"Was é passado. Tomorrow é futuro: will be."},
+"I'm ___ my keys.":{"looking at":"Look at é olhar para. Procurar é look for.","looking after":"Look after é cuidar de. Procurar é look for."},
+"What ___ is it?":{hours:"Hours é para contar duração (two hours). Para perguntar que horas são, é what time is it.",hour:"Hour é uma hora de duração. Para perguntar as horas, é what time."},
+"She ___ to work.":{have:"Have to é para I, you, we e they. Com she é has to.",haves:"Haves não existe. Com she a forma certa é has to."},
+"You ___ stop.":{"must to":"Must nunca leva to. O certo é you must stop.",have:"Have sozinho é ter. Para obrigação com have precisa do to: you have to stop."},
+"You ___ study more. (conselho)":{must:"Must é obrigação forte (você deve). Para conselho, você deveria, usamos should.",have:"Have sozinho é ter. Para dar conselho usamos should."},
+"I don't have ___ money.":{many:"Many é para coisas que se contam (many friends). Dinheiro não se conta assim, por isso much.",more:"More quer dizer mais. Para muito, com dinheiro, é much."},
+"I have ___ friends.":{much:"Much é para coisas que não se contam (water, money, time). Amigos se contam, então é many.",way:"Way sozinho não quer dizer muitos. Way too much é que quer dizer demais."},
+"What is this ___?":{to:"To indica direção (para onde). Para que serve é what is this for.",of:"Of liga duas coisas (a cup of coffee) e não indica finalidade. Para que serve é for."},
+"I want to ___ happy.":{being:"Being quer dizer sendo. Depois de want to o verbo fica na forma simples: be.",am:"Am já é eu sou ou eu estou e não vem depois de to. Depois de to é be."},
+"I started ___ zero.":{of:"Of liga duas coisas (a cup of coffee, the color of the car). Aqui o zero é o ponto de partida, então é from.",in:"In é dentro de algo ou de um lugar. Ponto de partida é from."},
+"I am ___ Brazil.":{of:"Of liga coisas entre si e não indica origem. Para dizer de onde você é, é from.",in:"I am in Brazil quer dizer estou no Brasil. Para dizer que você é do Brasil, é from."},
+"I work ___ home.":{of:"Of liga coisas entre si (a cup of coffee). Para dizer de onde você trabalha, é from home.",in:"In home não se usa. Trabalhar de casa é work from home."},
+"I want a cup ___ coffee.":{from:"From indica de onde algo vem. Para o que tem dentro da xícara usamos of.",with:"With quer dizer com. Para o conteúdo do recipiente o inglês usa of."},
+"She is a friend ___ mine.":{from:"From seria de onde ela veio. Para dizer uma amiga minha, a expressão é a friend of mine.",to:"To indica direção (para). Uma amiga minha é a friend of mine."},
+"Now she ___ a dog.":{have:"Have é para I, you, we e they. Com she, have vira has.",haves:"Haves não existe. Com he, she e it a forma certa é has."},
+"They ___ two dogs.":{has:"Has é só para he, she e it. Com they é have.",haves:"Haves não existe. Com they a forma certa é have."},
+"I ___ a car last year.":{have:"Have é presente (eu tenho). Last year pede o passado: had.",has:"Has é presente e só para he, she e it. No passado é had para todos."},
+"Does she ___ a car?":{has:"O does já mostra que é ela. Depois de does o verbo volta para have.",had:"Had é passado. Com does a pergunta está no presente, então é have."},
+"Give me ___ water, please.":{"a little bit":"A little bit fica sozinho no fim da frase (I speak a little bit). Antes de uma coisa usamos some.",many:"Many é para coisas que se contam (many friends). Água não se conta, por isso some."},
+"I lost my ___.":{"key house":"Essa é a ordem do português (chave de casa). Em inglês a palavra que diz o tipo vem antes: house key.","key of house":"Of é para o conteúdo de um recipiente (a glass of water). Para dizer o tipo de chave, a palavra vem antes: house key."},
+"Do you have a ___?":{"opener bottle":"Essa é a ordem do português (abridor de garrafa). Em inglês a palavra que diz o tipo vem antes: bottle opener.","opener of bottle":"Of é para o conteúdo de um recipiente. Aqui garrafa diz o tipo do abridor, então vem antes: bottle opener."},
+"Can I have a glass ___ water?":{for:"For indica para que serve. O que está dentro do copo se liga com of: a glass of water.","(nada)":"Sem o of fica glass water, que não se usa assim. Com água dentro é a glass of water. Copo próprio para água seria a water glass."},
+"Do you have ___ extra chair?":{a:"Extra começa com som de vogal, então o a vira an: an extra chair.",the:"The seria uma cadeira específica. Para pedir uma cadeira qualquer usamos an."},
+"Could you lend me ___ pen?":{an:"An só vem antes de som de vogal. Pen começa com consoante, então é a.",the:"The seria uma caneta específica, já combinada. Para pedir qualquer caneta é a."},
+"I ___ a coffee, please.":{"will want":"Ao pé da letra é eu vou querer, mas em inglês soa rude. Para pedir usamos I'll have.",want:"I want a coffee soa direto demais num pedido. O jeito educado é I'll have."},
+"I ___ 20 years old.":{have:"Em português dizemos tenho 20 anos, mas em inglês a idade usa o verbo to be: I am 20 years old.",has:"Has é do verbo have e só serve para he, she e it. E para idade o inglês usa to be, não have."},
+"The keys are ___ the bag.":{on:"On é em cima, na superfície. Dentro da bolsa é in.",at:"At indica um ponto ou endereço (at home, at the door). Dentro de algo é in."},
+"The cup is ___ the table.":{in:"In seria dentro da mesa. Em cima da superfície é on.",at:"At the table quer dizer à mesa, sentado nela. Para o copo em cima da mesa é on."},
+"See you ___ Monday!":{in:"In é para meses, anos e períodos do dia (in October, in the morning). Com dias da semana é on.",at:"At é para horários (at 8 o'clock). Com dias da semana é on."},
+"I live ___ Brazil.":{on:"On é sobre uma superfície ou com dias. Cidade e país usam in.",at:"At é para um ponto específico (at the office). Para países usamos in."},
+"Could you speak ___?":{slow:"Slow é adjetivo e descreve uma coisa (a slow car). Para dizer como alguém fala, usamos slowly.",slows:"Aqui a palavra descreve como a pessoa fala, e palavras que descrevem nunca levam s. O certo é slowly."},
+"Do you have any ___?":{question:"Com any o comum é o plural: any questions.","a question":"A já indica uma só, então não combina com any. Sem o any ficaria Do you have a question?"},
+"I want ___ coffee.":{to:"Want to vem antes de verbo (I want to eat). Coffee é uma coisa, então é só I want coffee.",wanna:"Wanna é o jeito falado de want to e também vem antes de verbo (I wanna eat). Com uma coisa é só I want coffee."},
+"Can I ___ a glass of water?":{has:"Has só existe com he, she e it, e depois de can o verbo nunca muda.",having:"A forma com -ing não vem depois de can."},
+"Where ___ the plates?":{is:"Is é para uma coisa só. Plates são várias, então é are.",do:"Do não serve para dizer onde algo está. Para isso usamos o verbo to be."},
+"___ you give me the salt?":{Do:"Do you give pergunta um hábito (você costuma dar?). Para pedir um favor usamos Could.",Are:"Are não combina com give na forma simples."},
+"I am ___ lawyer.":{the:"The seria a advogada específica. Para dizer a profissão usamos a.","(nada)":"Em português dizemos sou advogada, mas em inglês a profissão precisa do a."},
+"She is a ___.":{"lady kind":"Essa é a ordem do português (senhora gentil). Em inglês o adjetivo vem primeiro.","kinds lady":"A ordem está certa, mas adjetivo nunca leva s. O s é só para o verbo."},
+"I saw ___ yesterday.":{he:"He é quem faz a ação. Depois do verbo, quem recebe a ação é him.",his:"His indica posse (dele) e pede um substantivo depois."},
+"This is ___ bag.":{him:"Him vem depois de um verbo (I saw him). Antes de um substantivo, para posse, é his.",he:"He é o sujeito (ele). Para dizer dele, usamos his."},
+"She ___ a hat.":{wear:"Wear sem s é para I, you, we e they. Com she falta o s.",wearing:"Wearing precisa do verbo to be antes: She is wearing a hat."},
+"___ sunny today.":{Its:"Its sem apóstrofo quer dizer dele ou dela. O que você queria é it is, que se escreve It's.",Is:"Faltou o sujeito. Em inglês a frase precisa do it: It is sunny."},
+"It is a ___.":{"day warm":"Essa é a ordem do português (dia quente). Em inglês o adjetivo vem primeiro.","warms day":"A ordem está certa, mas warm é adjetivo e adjetivo nunca leva s. O s do he, she e it entra só no verbo, e o verbo aqui é is."},
+"___ you want the receipt?":{Does:"Does é para he, she e it. Com you é Do.",Are:"Are não combina com want. Com verbos de ação a pergunta usa Do."},
+"Do you want it? Yes, I ___.":{am:"A pergunta foi feita com Do, então a resposta curta repete do. Am seria para perguntas com Are you.",want:"Na resposta curta não repetimos o verbo, só o auxiliar: Yes, I do."},
+"___ he want a ticket?":{Do:"Do é para I, you, we e they. Com he é Does.",Is:"Is não combina com want. Com verbos de ação a pergunta usa Does."},
+"I want ___ find a cheap bag.":{for:"For vem antes de coisas (for you, for dinner). Antes de verbo usamos to.","(nada)":"Em português dizemos quero encontrar, mas em inglês precisa do to entre os dois verbos."},
+"I don't want it ___.":{more:"More sozinho quer dizer mais (quantidade). Para não mais, em frase negativa, é anymore.","no more":"A frase já tem don't. Em inglês não se usam duas negações juntas."},
+"I am doing ___.":{good:"Good descreve coisas e pessoas (a good day). Para dizer como você está indo, é well.",goods:"Goods quer dizer mercadorias."},
+"The fridge is ___ the window.":{next:"Next sozinho quer dizer próximo (da fila). Para ao lado de, precisa do to.","near to":"Near já quer dizer perto de, sem o to."},
+"I ___ going to leave.":{will:"Will e going to são dois jeitos de falar do futuro e não se misturam. Going to pede o verbo to be.",do:"Do não vem antes de going to. Aqui é o verbo to be: I am."},
+"She ___ find it.":{wills:"Will é uma exceção: nunca leva s, nem com he, she e it.",is:"Depois de is o verbo precisaria de -ing ou de going to: She is going to find it."},
+"I'd like quer dizer I ___ like.":{will:"A forma curta de will é 'll (I'll). O 'd é de would.",did:"Did é passado. I'd like é um pedido educado: eu gostaria."},
+"They ___ going to cook.":{is:"Is é para he, she e it. Com they é are.",will:"Will não vem antes de going to. Aqui é o verbo to be."},
+"He ___ drive.":{"don't":"Don't é para I, you, we e they. Com he é doesn't.","isn't":"Isn't pediria o verbo com -ing: He isn't driving."},
+"She ___ early.":{"wake up":"Com she falta o s no verbo: wakes up.","waking up":"A forma com -ing precisa do verbo to be antes: She is waking up."},
+"I ___ late.":{"never am":"Com o verbo to be a ordem inverte: primeiro am, depois never.",never:"Faltou o verbo. Em inglês a frase precisa do am: I am never late."},
+"___ you see him yesterday?":{Do:"Do é presente. Yesterday mostra que é passado, então é Did.",Does:"Does é presente e só para he, she e it. No passado é Did para todos."},
+"I didn't ___ dessert.":{wanted:"O didn't já mostra que é passado. O verbo depois dele volta à forma simples.",wants:"Depois de didn't o verbo fica na forma simples, sem s."},
+"Yesterday I ___ to work.":{go:"Go é presente. Yesterday pede o passado: went.",goed:"Go é irregular e não ganha -ed. O passado é went."}
+};
+const UNITS=[
+{n:'Em casa e à mesa',tag:'do seu caderno',w:P(`spoon|colher
+salt|sal
+plate|prato
+fridge|geladeira
+couch|sofá
+desk|mesa de trabalho
+window|janela
+hallway|corredor|hall
+glass of water|copo de água
+dessert|sobremesa
+dinner|jantar
+cooking|cozinhando
+another|outro, mais um`),s:P(`Can I have a glass of water?|Posso pegar um copo de água?
+Where is the spoon?|Onde está a colher?
+Could you give me the salt?|Você poderia me dar o sal?
+Can I have another plate?|Posso pegar outro prato?
+The dessert is in the fridge.|A sobremesa está na geladeira.
+Have a seat on the couch.|Sente-se no sofá.`),g:G(`Can I ___ a glass of water?|have;has;having|Depois de can, o verbo fica na forma simples.
+Where ___ the plates?|are;is;do|Plates é plural, então usamos are.
+___ you give me the salt?|Could;Do;Are|Could you é o jeito educado de pedir algo.`)},
+{n:'Pessoas',tag:'do seu caderno',w:P(`daughter|filha
+roommate|colega de quarto
+nurse|enfermeira
+lawyer|advogada
+kind|gentil
+tall|alto
+smart|inteligente
+him|ele, depois do verbo (eu vi ele)
+his|dele
+look like|parecer com
+both|ambos, os dois`),s:P(`I am a lawyer.|Eu sou advogada.
+She is a nurse.|Ela é enfermeira.
+My daughter is tall.|Minha filha é alta.
+She is a kind lady.|Ela é uma senhora gentil.
+Who is this?|Quem é?
+My roommate is a smart lawyer.|Minha colega de quarto é uma advogada inteligente.`),g:G(`I am ___ lawyer.|a;the;(nada)|Em inglês usamos a antes de profissões.
+She is a ___.|kind lady;lady kind;kinds lady|O adjetivo vem antes do substantivo.
+I saw ___ yesterday.|him;he;his|Depois do verbo usamos o pronome objeto: him.
+This is ___ bag.|his;him;he|His indica posse: a bolsa dele.`)},
+{n:'Tempo e roupas',tag:'do seu caderno',w:P(`sunny|ensolarado
+cloudy|nublado
+windy|com vento
+winter|inverno
+hot|quente
+warm|morno, quentinho
+hat|chapéu
+skirt|saia
+bag|bolsa
+wear|vestir, usar roupa`),s:P(`It's sunny today.|Está ensolarado hoje.
+It's cloudy and windy.|Está nublado e com vento.
+I wear a hat in the winter.|Eu uso chapéu no inverno.
+She wears a skirt.|Ela usa saia.
+It's hot today.|Está quente hoje.`),g:G(`She ___ a hat.|wears;wear;wearing|Com he, she e it acrescentamos -s ao verbo.
+___ sunny today.|It's;Its;Is|It's é a forma curta de it is.
+It is a ___.|warm day;day warm;warms day|O adjetivo vem antes do substantivo.`)},
+{n:'Compras e dinheiro',tag:'do seu caderno',w:P(`cheap|barato
+expensive|caro
+money|dinheiro
+ticket|ingresso, passagem
+check|conta do restaurante
+receipt|recibo
+how much|quanto, quanta
+how much is it|quanto custa
+want|querer
+find|encontrar
+give|dar`),s:P(`How much is this bag?|Quanto custa esta bolsa?
+This is cheap and that is expensive.|Isto é barato e aquilo é caro.
+Can I have the check?|Pode trazer a conta?
+Could you give me the receipt?|Você poderia me dar o recibo?
+I want to find a cheap ticket.|Eu quero encontrar um ingresso barato.`),g:G(`___ you want the receipt?|Do;Does;Are|Perguntas no presente com you começam com Do.
+Do you want it? Yes, I ___.|do;am;want|A resposta curta repete o auxiliar: Yes, I do.
+___ he want a ticket?|Does;Do;Is|Com he, she e it o auxiliar vira Does.
+I want ___ find a cheap bag.|to;for;(nada)|Want to + verbo: querer fazer algo.`)},
+{n:'Expressões do dia a dia',tag:'do seu caderno',w:P(`don't worry|não se preocupe
+no way|de jeito nenhum
+not my business|não é da minha conta
+easy peasy|moleza
+oh my goodness|minha nossa
+see you later|até mais
+have a seat|sente-se
+what about you|e você
+a little bit|um pouquinho
+everything|tudo
+also|também
+place|lugar
+leave|sair, ir embora
+great|ótimo`),s:P(`So glad you could come.|Que bom que você pôde vir.
+I get better and better.|Eu fico cada vez melhor.
+I speak English a little bit.|Eu falo inglês um pouquinho.
+I don't want it anymore.|Eu não quero mais isso.
+It's near my place.|É perto da minha casa.
+Don't worry, it's not my business.|Não se preocupe, não é da minha conta.`),g:G(`I don't want it ___.|anymore;more;no more|Em frases negativas, não mais é anymore.
+I am doing ___.|well;good;goods|Well descreve como você está ou faz algo. Good descreve coisas.
+The fridge is ___ the window.|next to;next;near to|Ao lado de é next to. Perto de é near ou close to.`)},
+{n:'Novas do caderno',tag:'suas anotações mais recentes',free:true,w:P(`daughter|filha
+sunny|ensolarado
+cheap|barato
+sand|areia
+wolves|lobos
+lend|emprestar
+fix|consertar
+charger|carregador
+chair|cadeira
+bottle|garrafa
+opener|abridor
+slow|lento
+slowly|devagar, lentamente
+sit down|sente-se (como instrução)
+see you soon|até breve
+talk to you later|falo com você mais tarde
+how old are you|quantos anos você tem
+any questions|alguma pergunta`),s:P(`Could you lend me your charger?|Você poderia me emprestar seu carregador?
+Can you fix the chair?|Você pode consertar a cadeira?
+I need a bottle opener.|Eu preciso de um abridor de garrafa.
+How old are you?|Quantos anos você tem?
+I am thirty years old.|Eu tenho trinta anos.
+The keys are in the bag.|As chaves estão dentro da bolsa.
+The cup is on the table.|O copo está sobre a mesa.
+See you on Monday!|Até segunda-feira!
+I am getting better.|Eu estou ficando melhor.
+Could you speak slowly?|Você poderia falar devagar?
+Do you have any questions?|Você tem alguma dúvida?`),g:G(`I ___ 20 years old.|am;have;has|Para dizer a idade usamos o verbo to be.
+The keys are ___ the bag.|in;on;at|In é dentro de algo.
+The cup is ___ the table.|on;in;at|On é em cima, sobre uma superfície.
+See you ___ Monday!|on;in;at|Com dias da semana e datas usamos on.
+I live ___ Brazil.|in;on;at|Com cidades e países usamos in.
+Could you speak ___?|slowly;slow;slows|Slowly descreve como a ação acontece.
+Do you have any ___?|questions;question;a question|Em perguntas com any, o comum é usar o plural.
+I want ___ coffee.|(nada);to;wanna|Want direto antes de uma coisa. Want to e wanna vêm antes de verbo.`)},
+{n:'Pedidos e palavras juntas',tag:'suas anotações mais recentes',free:true,w:P(`bottle opener|abridor de garrafa
+can opener|abridor de lata
+coffee cup|xícara de café
+car key|chave do carro
+car door|porta do carro
+house key|chave de casa
+water glass|copo para beber água
+a glass of water|um copo de água (com água dentro)
+a cup of coffee|uma xícara de café (com café dentro)
+a bottle of water|uma garrafa de água
+a piece of cake|um pedaço de bolo
+pen|caneta
+extra|extra, a mais
+do you have the time|você tem as horas
+I'll have|eu vou querer (pedido educado)`),s:P(`Could you lend me a pen?|Você poderia me emprestar uma caneta?
+Do you have a pen?|Você tem uma caneta?
+Do you have this in black?|Você tem isso no preto?
+Do you have the time?|Você tem as horas?
+Do you have an extra chair?|Você tem uma cadeira extra?
+I'll have a cup of coffee.|Eu vou querer uma xícara de café.
+Can I have a piece of cake?|Posso pegar um pedaço de bolo?
+I lost my car key.|Eu perdi a chave do carro.`),g:G(`I lost my ___.|house key;key house;key of house|A palavra que diz o tipo vem antes: house key.
+Do you have a ___?|bottle opener;opener bottle;opener of bottle|Bottle diz que tipo de abridor é, por isso vem antes.
+Can I have a glass ___ water?|of;for;(nada)|Para dizer o que tem dentro do recipiente usamos of.
+Do you have ___ extra chair?|an;a;the|Antes de palavra que começa com som de vogal, a vira an.
+Could you lend me ___ pen?|a;an;the|Pen começa com consoante, então é a.
+I ___ a coffee, please.|'ll have;will want;want|I'll have é o jeito educado de fazer um pedido.`)},
+{n:'Some, have e has',tag:'suas anotações mais recentes',free:true,w:P(`some|algum, alguns, um pouco de
+have|ter (com I, you, we, they)
+has|tem (com he, she, it)
+some water|um pouco de água
+some friends|alguns amigos
+I have a question|eu tenho uma pergunta
+she has a car|ela tem um carro
+I had a car|eu tinha um carro`),s:P(`I have a question.|Eu tenho uma pergunta.
+She has a dog.|Ela tem um cachorro.
+I had a car.|Eu tinha um carro.
+They have two dogs.|Eles têm dois cachorros.
+Does she have a car?|Ela tem um carro?
+Give me some water, please.|Me dê um pouco de água, por favor.
+Would you like some coffee?|Você quer um pouco de café?
+I have some friends in Rio.|Eu tenho alguns amigos no Rio.`),g:G(`Now she ___ a dog.|has;have;haves|Com he, she e it, have vira has.
+They ___ two dogs.|have;has;haves|Com I, you, we e they usamos have.
+I ___ a car last year.|had;have;has|Last year mostra que é passado, e o passado de have é had para todos.
+Does she ___ a car?|have;has;had|Depois de does, o verbo volta para have.
+Give me ___ water, please.|some;a little bit;many|Some vem antes de uma coisa, sem dizer a quantidade exata.`)},
+{n:'From e of',tag:'suas anotações mais recentes',free:true,w:P(`from|de (origem, ponto de partida)
+start|começar
+started|comecei, começou
+from scratch|do zero, do absoluto início
+I am from Brazil|eu sou do Brasil
+I work from home|eu trabalho de casa
+a friend of mine|um amigo meu
+the color of the car|a cor do carro`),s:P(`I started from zero.|Eu comecei do zero.
+I started from scratch.|Eu comecei do zero.
+I am from Brazil.|Eu sou do Brasil.
+I came from Brazil.|Eu vim do Brasil.
+I work from home.|Eu trabalho de casa.
+She is a friend of mine.|Ela é uma amiga minha.
+The color of the car is black.|A cor do carro é preta.`),g:G(`I started ___ zero.|from;of;in|From indica o ponto de partida: o zero foi de onde você começou.
+I am ___ Brazil.|from;of;in|Para dizer de onde você é, usamos from.
+I work ___ home.|from;of;in|From home quer dizer de casa, a partir de casa.
+I want a cup ___ coffee.|of;from;with|Of liga o recipiente ao que tem dentro: a cup of coffee.
+She is a friend ___ mine.|of;from;to|A friend of mine é o jeito de dizer um amigo meu.`)},
+{n:'Conselhos, sentimentos e perguntas',tag:'suas anotações mais recentes',free:true,w:P(`be|ser, estar
+being|sendo
+loving dad|pai amoroso
+should|deveria (conselho)
+must|deve (obrigação forte)
+have to|tenho que, tem que
+has to|tem que (com he, she, it)
+wrong|errado, errada
+something's up|alguma coisa acontecendo, algo de errado|somethings up;something is up
+what's up|e aí? o que está acontecendo?|whats up;what is up
+wake up|acordar
+feel|sentir
+have a heart to heart|ter uma conversa sincera, de coração aberto
+open up|se abrir, desabafar
+too much|demais, em excesso
+way too much|demais mesmo, muito em excesso
+much|muito (coisas que não se contam)
+many|muitos, muitas
+neighborhood|vizinhança, bairro
+neighbor|vizinho
+what is this for|para que serve isso
+who is this for|para quem é isso
+what do you like|o que você gosta
+enjoy|aproveitar
+early|cedo`),s:P(`You should study.|Você deveria estudar.
+You must stop.|Você deve parar.
+She has to work.|Ela tem que trabalhar.
+I have to go.|Eu tenho que ir.
+He is a loving dad.|Ele é um pai amoroso.
+Something's up.|Tem alguma coisa acontecendo.
+What do you need it for?|Para que você precisa disso?
+What is this for?|Para que serve isso?
+Who is this for?|Para quem é isso?
+What do you like?|O que você gosta?
+We need to have a heart to heart.|Nós precisamos ter uma conversa sincera.
+You can open up to me.|Você pode se abrir comigo.
+I work way too much.|Eu trabalho demais.
+I wake up early.|Eu acordo cedo.
+My neighbor is kind.|Meu vizinho é gentil.
+Enjoy your day!|Aproveite o seu dia!`),g:G(`She ___ to work.|has;have;haves|Com he, she e it usamos has to.
+You ___ stop.|must;must to;have|Must vem direto antes do verbo, sem to.
+You ___ study more. (conselho)|should;must;have|Should é para dar conselho: você deveria.
+I don't have ___ money.|much;many;more|Dinheiro não se conta um por um, então é much.
+I have ___ friends.|many;much;way|Amigos se contam, então é many.
+What is this ___?|for;to;of|Para perguntar a finalidade, a pergunta termina com for.
+I want to ___ happy.|be;being;am|Depois de to o verbo fica na forma simples: to be.`)},
+{n:'Other, for, by e muito',tag:'suas anotações mais recentes',free:true,w:P(`other|outro (diferente, o outro)
+cup|xícara
+can|lata
+the|o, a, os, as (algo específico)
+time|tempo, hora (que horas são)
+hours|horas (duração)
+for|por, para (finalidade, duração)
+by|por, de (meio, autoria, prazo)
+wore|vestiu
+hoody|moletom com capuz|hoodie
+nobody|ninguém
+ever|alguma vez, jamais
+there|lá, ali
+whatever|tanto faz, seja o que for
+when|quando
+full|cheio, completo
+eat|comer
+ate|comeu, comi
+there is|há, existe (um)
+there are|há, existem (vários)
+I'm going great|estou ótima, vou muito bem|i am going great
+were|eram, estavam
+will be|será, estará
+look after|cuidar de
+look for|procurar
+look at|olhar para
+weekends|fins de semana
+have fun|se divertir
+a lot|muito
+a lot of|muito, muitos (antes de uma coisa)
+very|muito (antes de adjetivo)`),s:P(`I want the other dress.|Eu quero o outro vestido.
+Can I have another cup of coffee?|Posso pegar mais uma xícara de café?
+I study two times a week.|Eu estudo duas vezes por semana.
+What time is it?|Que horas são?
+I waited for two hours.|Eu esperei por duas horas.
+This gift is for you.|Este presente é para você.
+I go to work by car.|Eu vou para o trabalho de carro.
+I need it by tomorrow.|Eu preciso disso até amanhã.
+She wore a hoody.|Ela vestiu um moletom com capuz.
+Nobody is there.|Não tem ninguém lá.
+There is a dog in the house.|Tem um cachorro na casa.
+There are many people here.|Tem muitas pessoas aqui.
+I ate a piece of cake.|Eu comi um pedaço de bolo.
+I look after my mom.|Eu cuido da minha mãe.
+I am looking for my keys.|Eu estou procurando minhas chaves.
+Are you studying a lot?|Você está estudando muito?
+I study a lot of English.|Eu estudo muito inglês.
+He is very kind.|Ele é muito gentil.
+Have fun on the weekend!|Divirta-se no fim de semana!
+Whatever you want.|O que você quiser.`),g:G(`I want the ___ dress.|other;another;others|O outro específico, com the, é the other.
+Can I have ___ cup of coffee?|another;other;others|Another é mais um: posso pegar mais uma xícara?
+I go to work ___ car.|by;for;of|Meio de transporte usa by: by car, by bus.
+I waited ___ two hours.|for;by;of|Para dizer quanto tempo durou, usamos for.
+___ many people here.|There are;There is;They are|Para dizer que existem várias coisas, usamos there are.
+Yesterday I ___ a cake.|ate;eat;eated|Eat é irregular: o passado é ate.
+___ you studying a lot?|Are;Do;Is|Pergunta no presente contínuo: to be + sujeito + verbo com -ing.
+I study ___ English.|a lot of;a lot;very|Com uma coisa logo depois, a lot precisa do of.
+He is ___ kind.|very;a lot;much|Very intensifica adjetivos: very kind, very beautiful.
+I will ___ there tomorrow.|be;am;was|No futuro, o to be vira will be para todos.
+I'm ___ my keys.|looking for;looking at;looking after|Look for é procurar.
+What ___ is it?|time;hours;hour|Para perguntar que horas são, usamos time.`)},
+{n:'Planos e futuro',tag:'do seu caderno + novas',w:P(`I'll|eu vou, forma curta de I will
+going to|vou fazer (plano)
+gonna|jeito falado de going to
+I'd like|eu gostaria
+tomorrow|amanhã
+tonight|hoje à noite
+later|mais tarde
+soon|em breve`),s:P(`I will find the ticket.|Eu vou encontrar o ingresso.
+I am going to leave soon.|Eu vou sair em breve.
+I'd like a glass of water.|Eu gostaria de um copo de água.
+She is going to wear a skirt tonight.|Ela vai usar saia hoje à noite.
+I'll give you the money tomorrow.|Eu vou te dar o dinheiro amanhã.
+We are going to have dinner later.|Nós vamos jantar mais tarde.`),g:G(`I ___ going to leave.|am;will;do|Going to precisa do verbo to be antes.
+She ___ find it.|will;wills;is|Will não muda com he, she ou it.
+I'd like quer dizer I ___ like.|would;will;did|O 'd é a forma curta de would.
+They ___ going to cook.|are;is;will|Com they, o verbo to be é are.`)},
+{n:'Rotina',tag:'conteúdo novo',w:P(`wake up|acordar
+breakfast|café da manhã
+work|trabalhar
+drive|dirigir
+busy|ocupada
+tired|cansada
+early|cedo
+late|tarde, atrasada
+always|sempre
+never|nunca
+sometimes|às vezes
+usually|geralmente`),s:P(`I usually wake up early.|Eu geralmente acordo cedo.
+She drives to work.|Ela dirige para o trabalho.
+I am never late.|Eu nunca me atraso.
+Do you work here?|Você trabalha aqui?
+He doesn't drive.|Ele não dirige.
+I am always busy and tired.|Eu estou sempre ocupada e cansada.`),g:G(`He ___ drive.|doesn't;don't;isn't|Negação com he, she e it: doesn't + verbo simples.
+She ___ early.|wakes up;wake up;waking up|Com she acrescentamos -s ao verbo.
+I ___ late.|am never;never am;never|Com o verbo to be, never vem depois dele.`)},
+{n:'Passado',tag:'conteúdo novo',w:P(`went|fui, foi
+was|era, estava
+had|tive, tinha
+did|fez, auxiliar do passado
+bought|comprei
+saw|vi
+yesterday|ontem
+last night|ontem à noite
+ago|atrás (tempo)`),s:P(`I went to work yesterday.|Eu fui trabalhar ontem.
+Did you find the ticket?|Você encontrou o ingresso?
+I didn't want dessert.|Eu não quis sobremesa.
+She bought a cheap bag.|Ela comprou uma bolsa barata.
+It was windy last night.|Estava ventando ontem à noite.
+I saw him two days ago.|Eu vi ele dois dias atrás.`),g:G(`___ you see him yesterday?|Did;Do;Does|No passado, a pergunta começa com Did.
+I didn't ___ dessert.|want;wanted;wants|Depois de did ou didn't, o verbo volta à forma simples.
+Yesterday I ___ to work.|went;go;goed|Go é irregular: o passado é went.`)}
+];
+
+let S={p:{},xp:0,streak:0,day:'',custom:[]};
+try{const r=JSON.parse(localStorage.getItem('meuingles')||'null');if(r)S=Object.assign(S,r)}catch(e){}
+let DOC=null,busy=false,dirty=false;
+async function push(){if(!DOC)return;if(busy){dirty=true;return}busy=true;
+  try{await DOC.set({json:JSON.stringify(S),xp:S.xp,quando:new Date().toISOString()});sync('Progresso salvo na sua conta.')}catch(e){sync('Não foi possível salvar o progresso agora. Ele será enviado no próximo acerto.',1)}
+  busy=false;if(dirty){dirty=false;push()}}
+const save=()=>{try{localStorage.setItem('meuingles',JSON.stringify(S))}catch(e){}push()};
+function sync(t,bad){const e=document.getElementById('sync');if(e){e.textContent=t;e.style.color=bad?'var(--bad)':''}}
+async function ligar(){
+  sync('Carregando seu progresso…');
+  let db=null;try{db=await (window.claude&&window.claude.use?window.claude.use('db'):null)}catch(e){}
+  if(!db){sync('Progresso salvo só neste aparelho. Abra o app pelo Claude com a sua conta para guardar na conta.',1);return}
+  try{const d=db.doc('progresso/meu'),snap=await d.get();let r=null;
+    if(snap.exists){try{r=JSON.parse(snap.data().json)}catch(e){}}
+    DOC=d;
+    if(r&&(r.xp||0)>=(S.xp||0)&&Object.keys(r.p||{}).length>=Object.keys(S.p||{}).length){S=Object.assign(S,r);try{localStorage.setItem('meuingles',JSON.stringify(S))}catch(e){}sync('Progresso salvo na sua conta.');if(!document.getElementById('home').hidden)home()}
+    else if(S.xp||S.custom.length)push(); else sync('Progresso salvo na sua conta.');
+  }catch(e){sync('Não foi possível carregar o progresso da conta. Feche e abra o app de novo.',1)}
+}
+const $=id=>document.getElementById(id);
+const st=id=>(S.p[id]||{s:0,t:0}).s;
+const rnd=a=>a.slice().sort(()=>Math.random()-.5);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function units(){const u=UNITS.slice();if(S.custom.length)u.push({n:'Minhas palavras',tag:'adicionadas por você',w:S.custom,s:[],g:[],free:true});return u}
+function mastery(u){if(!u.w.length)return 0;return u.w.reduce((a,w)=>a+Math.min(st('w:'+w.en),3),0)/(u.w.length*3)}
+function unlocked(i,us){if(i===0||us[i].free)return true;let j=i-1;while(j>0&&us[j].free)j--;return mastery(us[j])>=.5}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+function home(){
+  const us=units();
+  $('home').hidden=false;$('play').hidden=true;$('done').hidden=true;
+  const known=us.reduce((a,u)=>a+u.w.filter(w=>st('w:'+w.en)>=3).length,0);
+  const total=us.reduce((a,u)=>a+u.w.length,0);
+  $('stStreak').textContent=S.streak;$('stKnown').textContent=known;$('stXp').textContent=S.xp;
+  $('greet').textContent=S.day===today()?'Você já treinou hoje. Mais uma rodada fixa melhor.':total+' palavras e expressões, começando pelas do seu caderno.';
+  $('units').innerHTML=us.map((u,i)=>{const m=Math.round(mastery(u)*100),ok=unlocked(i,us);
+    return `<button class="unit" data-u="${i}" ${ok?'':'disabled'}><span><span class="n">${esc(u.n)}</span><br><span class="t">${ok?esc(u.tag)+' · '+u.w.length+' itens':'Libera com 50% da unidade anterior'}</span></span><span class="pct">${ok?m+'%':'🔒'}</span><span class="bar"><i style="width:${m}%"></i></span></button>`}).join('');
+}
+
+const fix=t=>t.toLowerCase().replace(/[’`]/g,"'").replace(/[.,?!]/g,'').replace(/\bi'm\b/g,'i am').replace(/\bit's\b/g,'it is').replace(/\bi'll\b/g,'i will').replace(/\bi'd\b/g,'i would').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bdidn't\b/g,'did not').replace(/\bgonna\b/g,'going to').replace(/\s+/g,' ').trim();
+const canSpeak='speechSynthesis' in window;
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+let Q=[],qi=0,total=0,hits=0,log=[],lastUnit=null;
+function build(ui){
+  const us=units();let idx=us.map((_,i)=>i).filter(i=>unlocked(i,us));
+  const cur=ui!=null?ui:idx.filter(i=>!us[i].free).pop();
+  if(ui!=null)idx=[ui];
+  const all=us.reduce((a,u)=>a.concat(u.w),[]);
+  const pick=(key,pre,n)=>{let c=[];idx.forEach(i=>us[i][key].forEach(o=>c.push({o,sc:st(pre+(o.en||o.q))*10-(i===cur?6:0)+Math.random()*8})));return c.sort((a,b)=>a.sc-b.sc).slice(0,n).map(x=>x.o)};
+  const hasS=idx.some(i=>us[i].s.length);
+  const out=[];
+  pick('w','w:',hasS?6:10).forEach(w=>{const id='w:'+w.en,s=st(id);let type=s===0?'mcEn':s===1?'mcPt':s===2?'type':(canSpeak&&Math.random()<.5?'listen':'type');out.push({id,type,w,all,hint:s===2})});
+  pick('s','s:',2).forEach(w=>{const id='s:'+w.en,s=st(id);out.push({id,type:s>=2?'typeS':'order',w,all,extra:s===1})});
+  pick('g','g:',2).forEach(g=>out.push({id:'g:'+g.q,type:'gap',g}));
+  return out;
+}
+function start(ui){lastUnit=ui;Q=build(ui);if(!Q.length)return;qi=0;total=Q.length;hits=0;log=[];$('home').hidden=true;$('done').hidden=true;$('play').hidden=false;show();window.scrollTo(0,0)}
+
+function show(){
+  const it=Q[qi],el=$('q');$('prog').style.width=Math.round(Math.min(qi,total)/total*100)+'%';
+  let h='';
+  const others=(f,me)=>rnd(it.all.filter(x=>x[f]!==me)).slice(0,3).map(x=>x[f]);
+  if(it.type==='mcEn'||it.type==='mcPt'){
+    const en=it.type==='mcEn',ans=en?it.w.pt:it.w.en,opts=rnd([ans].concat(others(en?'pt':'en',ans)));
+    it.ans=ans;
+    h=`<div><p class="kind">${st(it.id)?'Lembrar':'Palavra nova'}</p><p class="ask">${en?'O que significa?':'Como se diz em inglês?'}</p><div class="term">${esc(en?it.w.en:it.w.pt)}</div></div><div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}"><span class="cap">${esc(o)}</span></button>`).join('')}</div>`;
+  }else if(it.type==='gap'){
+    it.ans=it.g.a;
+    h=`<div><p class="kind">Gramática</p><p class="ask">Complete a frase.</p><div class="term">${esc(it.g.q)}</div></div><div class="opts">${rnd(it.g.o).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  }else if(it.type==='order'){
+    const words=it.w.en.split(' ');let bank=words.slice();
+    if(it.extra)bank=bank.concat(rnd(it.all).slice(0,2).map(x=>x.en.split(' ')[0]));
+    it.ans=it.w.en;
+    h=`<div><p class="kind">Montar a frase</p><p class="ask">Toque nas palavras na ordem certa.</p><div class="term" style="font-size:24px">${esc(it.w.pt)}</div></div><div class="slot" id="slot"></div><div class="bank" id="bank">${rnd(bank).map(o=>`<button class="chip">${esc(o)}</button>`).join('')}</div><button class="cta" id="chk">Verificar</button>`;
+  }else{
+    const L=it.type==='listen';it.ans=it.w.en;
+    const hint=it.hint?`<p class="hint">${esc(it.w.en.replace(/(?<=^.)[^ ]|(?<= )[^ ]|(?<=[^ ])[^ ]/g,(c,i)=>i===0?c:'_'))}</p>`:'';
+    h=`<div><p class="kind">${L?'Ouvir e escrever':it.type==='typeS'?'Traduzir a frase':'Escrever'}</p><p class="ask">${L?'Escute e escreva o que ouviu em inglês.':'Escreva em inglês.'}</p>${L?'<button class="ghost" id="hear" style="margin-top:14px">▶ Ouvir de novo</button>':`<div class="term" style="${it.type==='typeS'?'font-size:24px':''}">${esc(it.w.pt)}</div>${hint}`}</div><input type="text" id="ans" placeholder="Sua resposta em inglês" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button class="cta" id="chk">Verificar</button>${L?'<button class="ghost" id="noSound">Não consigo ouvir agora</button>':''}`;
+  }
+  el.innerHTML=h+'<div id="fb"></div>';
+  if(it.type==='listen')speak(it.w.en);
+  const inp=$('ans');if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()})}
+}
+function check(given,btn){
+  const it=Q[qi];if(it.done)return;
+  if(given==null){
+    if(it.type==='order')given=[...$('slot').children].map(c=>c.textContent).join(' ');
+    else given=$('ans').value;
+    if(!given.trim())return;
+  }
+  it.done=true;
+  const ok=[it.ans].concat((it.w&&it.w.alt)||[]).some(a=>fix(a)===fix(given));
+  const p=S.p[it.id]||{s:0};
+  if(ok){if(!it.retry){p.s=Math.min(5,p.s+1);hits++;S.xp+=10}}else{p.s=Math.max(0,p.s-1)}
+  p.t=Date.now();S.p[it.id]=p;
+  if(!it.retry)log.push({ok,en:it.w?it.w.en:it.g.q.replace('___',it.g.a),pt:it.w?it.w.pt:it.g.why});
+  if(!ok&&!it.retry)Q.push(Object.assign({},it,{retry:true,done:false}));
+  if(S.day!==today()){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=S.day===ys?S.streak+1:1;S.day=today()}
+  save();
+  document.querySelectorAll('#q .opt').forEach(b=>{b.disabled=true;if(b.dataset.o===it.ans)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
+  ['chk','noSound','ans'].forEach(i=>{if($(i))$(i).disabled=true});
+  document.querySelectorAll('#q .chip').forEach(b=>b.disabled=true);
+  const en=it.w?it.w.en:it.g.q.replace('___',it.g.a),extra=it.w?it.w.pt:it.g.why;
+  const mine=(!ok&&it.g&&ERR[it.g.q]&&ERR[it.g.q][given])?`<p class="mine"><b>Você marcou “${esc(given)}”.</b> ${esc(ERR[it.g.q][given])}</p>`:'';
+  $('fb').innerHTML=`<div class="q"><div class="fb ${ok?'ok':'no'}"><b>${ok?'Isso mesmo!':'Ainda não. O certo é:'}</b><p><strong class="cap">${esc(en)}</strong><br>${esc(extra)}</p>${mine}</div>${canSpeak?'<button class="ghost" id="say">▶ Ouvir a pronúncia</button>':''}<button class="cta" id="next">Continuar</button></div>`;
+  $('next').scrollIntoView({block:'nearest'});$('next').focus();
+}
+function next(){qi++;if(qi<Q.length){show();window.scrollTo(0,0)}else finish()}
+function finish(){
+  $('play').hidden=true;$('done').hidden=false;window.scrollTo(0,0);
+  $('dScore').textContent=hits+' de '+total;
+  $('dMsg').textContent=hits===total?'Treino perfeito. Os próximos exercícios já ficam mais difíceis.':'O que você errou volta no próximo treino até fixar.';
+  const miss=log.filter(l=>!l.ok);
+  $('dList').innerHTML=miss.length?'<h2>Para rever</h2>'+miss.map(l=>`<div class="fb no"><b class="cap">${esc(l.en)}</b><p>${esc(l.pt)}</p></div>`).join(''):'';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='go')start(null);
+  else if(t.classList.contains('unit'))start(+t.dataset.u);
+  else if(t.classList.contains('opt'))check(t.dataset.o,t);
+  else if(t.classList.contains('chip')){(t.parentNode.id==='bank'?$('slot'):$('bank')).appendChild(t)}
+  else if(t.id==='chk')check();
+  else if(t.id==='next')next();
+  else if(t.id==='hear')speak(Q[qi].w.en);
+  else if(t.id==='say'){const it=Q[qi];speak(it.w?it.w.en:it.g.q.replace('___',it.g.a))}
+  else if(t.id==='noSound'){Q[qi].type='type';show()}
+  else if(t.id==='quit'||t.id==='back')home();
+  else if(t.id==='again')start(lastUnit);
+  else if(t.id==='addBtn'){
+    const en=$('newEn').value.trim(),pt=$('newPt').value.trim();
+    if(!en||!pt){$('addMsg').textContent='Preencha a palavra em inglês e o significado.';return}
+    if(units().some(u=>u.w.some(w=>fix(w.en)===fix(en)))){$('addMsg').textContent='Essa já está nos seus treinos.';return}
+    S.custom.push({en,pt,alt:[]});save();$('newEn').value='';$('newPt').value='';$('addMsg').textContent='Adicionada: '+en+'.';home();
+  }
+});
+home();ligar();
+</script>
+
+</body></html>
