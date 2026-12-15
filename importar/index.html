@@ -12,7 +12,7 @@ label.btn{display:block;text-align:center;background:var(--accent);color:#fff;fo
 input[type=file]{display:none}#log{font-size:15px;white-space:pre-line}.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
 </style></head><body><main>
 <h1>Trazer meus dados</h1>
-<p>Escolha o arquivo <b>Backup dos meus apps.json</b>. Tudo o que estava no Caderno, no Meus Custos, no Meu Humor e no Meu Inglês vai para os apps novos. Pode repetir sem medo: nada fica duplicado.</p>
+<p>Escolha o arquivo de backup que a Claude mandou. Os dados vão para os apps novos. Pode repetir sem medo: nada fica duplicado.</p>
 <label class="btn" for="arq">Escolher o arquivo</label><input type="file" id="arq" accept=".json,application/json">
 <div id="log"></div>
 </main>
@@ -29,7 +29,7 @@ document.getElementById('arq').addEventListener('change',async e=>{
   let feitos=0;
   try{
     for(let i=0;i<pequenos.length;i+=100){const r=await sb.from('docs').upsert(pequenos.slice(i,i+100));if(r.error)throw r.error;feitos+=Math.min(100,pequenos.length-i)}
-    log('Anotações, custos, humor e inglês: '+feitos+' registros.');
+    log('Registros: '+feitos+' registros.');
     let n=0;for(const d of grandes){const r=await sb.from('docs').upsert(d);if(r.error)throw r.error;n++;}
     log('Comprovantes: '+n+'.');
     const c=await sb.from('docs').select('app',{count:'exact',head:true});

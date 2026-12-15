@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#f3f3f6"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script>window.APP_ID="atendimentos"</script><script src="../shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atendimentos</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atendimentos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* VOICE: ferramenta de trabalho do escritório, direta.
+   IDEA: o funil de atendimentos, como a planilha, mas com cartões no celular e grade no computador.
+   PICTURE: a própria lista; Fechado sempre em verde.
+   COLOUR and TYPE: mesma família do Meus Custos: branco, preto, magenta; verde para contrato fechado. IBM Plex.
+   LAYOUT: abas Atendimentos / Resumo; filtros em chips; formulário em painel. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f3f6,#121214);--folha:light-dark(#fff,#1e1e22);--linha:light-dark(#dcdae2,#3a3a42);
+ --ink:light-dark(#18181b,#f4f4f5);--muted:light-dark(#71717a,#a1a1aa);--cab:light-dark(#1b1b1f,#2c2c33);
+ --dest:light-dark(#d63fe0,#c93fd4);
+ --v:light-dark(#cdeeb3,#22401a);--v-fg:light-dark(#14400a,#d8f5c4);--v-forte:light-dark(#3f8f1f,#7fcf4f);
+ --pag:light-dark(#ffe9b8,#4a3a12);--pag-fg:light-dark(#6b4a00,#ffe1a0);
+ --ret:light-dark(#dde8fb,#1f2c45);--ret-fg:light-dark(#1d3d73,#cfdcff);
+ --and:light-dark(#f6e2f8,#3a1f3e);--and-fg:light-dark(#7a1584,#f3c2f7);
+ --nao:light-dark(#f8dede,#4a2222);--nao-fg:light-dark(#8f1d1d,#ffd0d0);
+ --desq:light-dark(#e8e8ea,#2e2e33);--desq-fg:light-dark(#52525b,#c4c4cc);
+ --alerta:light-dark(#fff3c4,#4a4010);--alerta-fg:light-dark(#6b5600,#ffe98a);
+ --corpo:"IBM Plex Sans","Segoe UI",Arial,sans-serif;--titulo:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--corpo);overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--dest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{background:var(--cab);color:#fff;padding:18px max(4vw,16px) 0}
+.topo h1{font:700 30px/1.05 var(--titulo);margin:0 0 4px}
+.topo p{margin:0 0 14px;color:#c9c9d1;font-size:14px}
+.abas{display:flex;gap:4px}
+.abas button{background:transparent;border:0;color:#c9c9d1;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+.abas button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px)}
+</style>
+<header class="topo">
+ <h1>Controle de Atendimentos</h1>
+ <p id="sub">Carregando…</p>
+ <nav class="abas" role="tablist">
+  <button role="tab" data-aba="lista" aria-selected="true">Atendimentos</button>
+  <button role="tab" data-aba="resumo" aria-selected="false">Resumo</button>
+ </nav>
+</header>
+
+<style>
+.aviso{background:var(--alerta);color:var(--alerta-fg);padding:10px 14px;border-radius:10px;margin-bottom:12px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;width:100%}
+.chip{flex:none;border:1px solid var(--linha);background:var(--folha);border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px;white-space:nowrap}
+.chip b{font-weight:600;margin-left:4px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] b{color:inherit}
+.chip.fech[aria-pressed=true]{background:var(--v-forte);border-color:var(--v-forte);color:#fff}
+.busca{flex:1 1 220px;display:flex;gap:8px}
+.busca input,.busca select{flex:1;border:1px solid var(--linha);background:var(--folha);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.busca select{flex:0 1 170px}
+.st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.fech{--c:var(--v);--cf:var(--v-fg)}.pag{--c:var(--pag);--cf:var(--pag-fg)}.ret{--c:var(--ret);--cf:var(--ret-fg)}
+.and{--c:var(--and);--cf:var(--and-fg)}.nao{--c:var(--nao);--cf:var(--nao-fg)}.desq{--c:var(--desq);--cf:var(--desq-fg)}
+.st{background:var(--c);color:var(--cf)}
+.falta{display:inline-block;background:var(--alerta);color:var(--alerta-fg);font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px}
+/* celular: cartões */
+.cards{display:grid;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--folha);border:1px solid var(--linha);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px}
+.card.fech{background:var(--v);border-color:var(--v-forte);color:var(--v-fg)}
+.card.fech .muted{color:var(--v-fg);opacity:.8}
+.card .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .nome{font:700 18px/1.2 var(--titulo)}
+.card .data{font-size:13px;white-space:nowrap}
+.card .caso{margin:2px 0 8px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
+.card .prox{margin-top:8px;font-size:14px;padding-top:8px;border-top:1px dashed var(--linha)}
+.card.fech .prox{border-color:var(--v-forte)}
+.muted{color:var(--muted)}
+.vazio{padding:40px 16px;text-align:center;color:var(--muted)}
+/* computador: grade */
+.grade{display:none;background:var(--folha);border:1px solid var(--linha);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--cab);color:#fff;text-align:left;padding:9px 10px;font-weight:600;position:sticky;top:0;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--linha);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover td{filter:brightness(.97)}
+tr.fech td{background:var(--v);color:var(--v-fg)}
+tr.fech td:first-child{box-shadow:inset 5px 0 0 var(--v-forte)}
+td.nw{white-space:nowrap}td.cl{font-weight:600}
+@media(min-width:900px){.cards{display:none}.grade{display:block}}
+</style>
+<main class="wrap" id="vLista">
+ <div id="aviso" class="aviso" hidden></div>
+ <div class="filtros">
+  <div class="chips" id="chips"></div>
+  <div class="busca">
+   <input id="q" type="search" placeholder="Buscar cliente, caso, cidade…" autocomplete="off">
+   <select id="fMes" aria-label="Mês do atendimento"></select>
+  </div>
+ </div>
+ <div class="cards" id="cards"></div>
+ <div class="grade"><table><thead><tr><th>Data</th><th>Cliente</th><th>Caso / Infração</th><th>Origem</th><th>Cidade</th><th>Condições da proposta</th><th>Status</th><th>Mês fat.</th><th>Próxima ação</th><th>Observações</th></tr></thead><tbody id="linhas"></tbody></table></div>
+</main>
+
+<style>
+#vResumo{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--folha);border:1px solid var(--linha);border-radius:14px;padding:14px}
+.kpi.verde{background:var(--v);border-color:var(--v-forte);color:var(--v-fg)}
+.kpi.preto{background:var(--cab);color:#fff;border-color:var(--cab)}
+.kpi span{font-size:13px;display:block;opacity:.85}
+.kpi strong{font:700 clamp(28px,6vw,38px)/1.1 var(--titulo)}
+h2{font:700 22px/1.2 var(--titulo);margin:22px 0 10px}
+.mes{background:var(--folha);border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.mes .cab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.mes .cab strong{font:700 18px var(--titulo)}
+.taxa{font-weight:700;color:var(--v-forte)}
+.barra{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 8px;background:var(--desq)}
+.barra i{display:block;background:var(--c)}
+.barra i.fech{background:var(--v-forte)}
+.leg{display:flex;flex-wrap:wrap;gap:6px}
+.cid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:6px 12px;align-items:center;background:var(--folha);border:1px solid var(--linha);border-radius:14px;padding:12px 14px}
+.cid .bg{height:12px;background:var(--desq);border-radius:6px;overflow:hidden;display:flex}
+.cid .bg i{display:block;height:100%}
+.cid .bg i.t{background:var(--muted);opacity:.45}.cid .bg i.f{background:var(--v-forte)}
+.cid .n{font-size:13px;white-space:nowrap;text-align:right}
+.nota{font-size:13px;color:var(--muted)}
+</style>
+<section class="wrap" id="vResumo">
+ <div class="kpis" id="kpis"></div>
+ <h2>Por mês do atendimento</h2>
+ <div id="meses"></div>
+ <p class="nota">A taxa de fechamento desconsidera os casos marcados como Desqualificado, igual à planilha.</p>
+ <h2>Por cidade</h2>
+ <div class="cid" id="cidades"></div>
+</section>
+
+<style>
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--dest);color:#fff;border:0;border-radius:999px;padding:15px 22px;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:52px}
+.veu{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.veu.on{display:flex}
+.painel{background:var(--folha);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.veu{align-items:center}.painel{border-radius:18px}}
+.painel h3{font:700 22px var(--titulo);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.painel h3 button{background:none;border:0;font-size:26px;line-height:1;min-width:44px;min-height:44px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.campos label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.campos .w{grid-column:1/-1}
+.campos input,.campos select,.campos textarea{border:1px solid var(--linha);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;font-weight:400;color:var(--ink)}
+.campos textarea{min-height:70px;resize:vertical}
+.stsel{display:flex;flex-wrap:wrap;gap:6px}
+.stsel button{border:2px solid transparent;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;background:var(--c);color:var(--cf);min-height:40px}
+.stsel button[aria-pressed=true]{border-color:var(--ink)}
+.stsel button.fech[aria-pressed=true]{background:var(--v-forte);color:#fff;border-color:var(--v-forte)}
+.acoes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.acoes button{border-radius:12px;padding:12px 18px;font-weight:700;min-height:48px;border:1px solid var(--linha);background:var(--bg)}
+.acoes .salvar{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
+.acoes .excluir{color:#b3261e;border-color:#e3b3b3}
+.acoes .excluir.conf{background:#b3261e;color:#fff}
+@media(max-width:480px){.campos{grid-template-columns:1fr}}
+</style>
+<button class="fab" id="novo">+ Novo atendimento</button>
+<div class="veu" id="veu">
+ <form class="painel" id="form" autocomplete="off">
+  <h3><span id="ftit">Novo atendimento</span><button type="button" id="fechar" aria-label="Fechar">×</button></h3>
+  <div class="campos">
+   <label>Data do atendimento<input type="date" name="data" required></label>
+   <label>Cidade<input name="cidade" list="lcid"></label>
+   <label class="w">Cliente<input name="cliente" required></label>
+   <label class="w">Caso / Infração<input name="caso" list="lcaso"></label>
+   <label class="w">Origem / Indicação<input name="origem" list="lori"></label>
+   <label class="w">Condições da proposta<textarea name="condicoes"></textarea></label>
+   <div class="w"><label style="margin-bottom:6px">Status do contrato</label><div class="stsel" id="stsel"></div></div>
+   <label>Mês no faturamento<select name="mesFat"></select></label>
+   <label class="w">Próxima ação / follow-up<input name="proxima"></label>
+   <label class="w">Observações<textarea name="obs"></textarea></label>
+  </div>
+  <div class="acoes">
+   <button type="submit" class="salvar">Salvar</button>
+   <button type="button" class="excluir" id="excluir" hidden>Excluir</button>
+  </div>
+ </form>
+</div>
+<datalist id="lcid"></datalist><datalist id="lcaso"></datalist><datalist id="lori"></datalist>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=[['Fechado','fech'],['Aguardando Pagamento','pag'],['Aguardando Retorno','ret'],['Em Andamento','and'],['Não Fechado','nao'],['Desqualificado','desq']];
+const cls=s=>(ST.find(x=>x[0]===s)||[,'desq'])[1];
+const ABERTOS=['Aguardando Pagamento','Aguardando Retorno','Em Andamento'];
+const MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MA=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const CID_BASE=['Anguera','Barreiras','Cachoeira','Camaçari','Candeias','Feira de Santana','Itabuna','Itaparica','Jequié','Salvador','Santo Antônio de Jesus','Santo Estêvão','Serrinha','São Gonçalo','Vitória da Conquista'];
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtData=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(2,4):'';
+const nomeMes=k=>{const [a,m]=k.split('-');return MN[+m-1]+'/'+a.slice(2)};
+// opções de "Mês no faturamento": Jun26 até 12 meses depois de hoje
+const mesesFat=(()=>{const r=[];const d=new Date();let a=2026,m=6;const fimA=d.getFullYear()+1,fimM=d.getMonth()+1;while(a<fimA||(a===fimA&&m<=fimM)){r.push(MA[m-1]+String(a).slice(2));m++;if(m>12){m=1;a++}}return r})();
+
+const st={aba:'lista',filtro:'todos',mes:'',q:'',itens:[],ok:false,edit:null};
+try{const t=localStorage.getItem('atd-filtro');if(t)st.filtro=t}catch(e){}
+let db=null,col=null;
+
+function aviso(t){const a=$('aviso');a.textContent=t||'';a.hidden=!t}
+
+function filtrados(){
+ const q=st.q.trim().toLowerCase();
+ return st.itens.filter(x=>{
+  if(st.filtro==='aberto'&&!ABERTOS.includes(x.status))return false;
+  if(st.filtro!=='todos'&&st.filtro!=='aberto'&&x.status!==st.filtro)return false;
+  if(st.mes&&(x.data||'').slice(0,7)!==st.mes)return false;
+  if(q&&![x.cliente,x.caso,x.cidade,x.origem,x.condicoes,x.proxima,x.obs].join(' ').toLowerCase().includes(q))return false;
+  return true}).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.criado||0)-(a.criado||0));
+}
+
+function renderChips(){
+ const base=st.mes?st.itens.filter(x=>(x.data||'').slice(0,7)===st.mes):st.itens;
+ const n=s=>base.filter(x=>x.status===s).length;
+ const op=[['todos','Todos',base.length,''],['aberto','Em aberto',base.filter(x=>ABERTOS.includes(x.status)).length,''],...ST.map(([s,c])=>[s,s,n(s),c])];
+ $('chips').innerHTML=op.map(([k,t,q,c])=>`<button class="chip ${c}" data-f="${esc(k)}" aria-pressed="${st.filtro===k}">${esc(t)}<b>${q}</b></button>`).join('');
+ const ms=[...new Set(st.itens.map(x=>(x.data||'').slice(0,7)).filter(Boolean))].sort().reverse();
+ $('fMes').innerHTML='<option value="">Todos os meses</option>'+ms.map(k=>`<option value="${k}"${k===st.mes?' selected':''}>${esc(nomeMes(k))}</option>`).join('');
+}
+
+function falta(x){return x.status==='Fechado'&&!x.mesFat?'<span class="falta">Falta o mês no faturamento</span>':''}
+
+function renderLista(){
+ renderChips();
+ const L=filtrados();
+ if(!L.length){
+  const t=!st.ok?'Carregando atendimentos…':st.itens.length?'Nenhum atendimento com esse filtro.':'Nenhum atendimento ainda. Toque em “+ Novo atendimento”.';
+  $('cards').innerHTML=`<div class="vazio">${t}</div>`;$('linhas').innerHTML=`<tr><td colspan="10" class="vazio">${t}</td></tr>`;return}
+ $('cards').innerHTML=L.map(x=>{const c=cls(x.status);return `<button class="card ${c}" data-id="${esc(x.id)}">
+  <div class="l1"><span class="nome">${esc(x.cliente)}</span><span class="data muted">${fmtData(x.data)}</span></div>
+  <div class="caso">${esc(x.caso)}</div>
+  <div class="meta"><span class="st ${c}">${esc(x.status)}</span>${x.cidade?`<span class="muted">${esc(x.cidade)}</span>`:''}${x.mesFat?`<span class="muted">Fat. ${esc(x.mesFat)}</span>`:''}${falta(x)}</div>
+  ${x.condicoes?`<div class="meta" style="margin-top:6px">${esc(x.condicoes)}</div>`:''}
+  ${x.proxima&&x.proxima!=='-'?`<div class="prox"><b>Próxima ação:</b> ${esc(x.proxima)}</div>`:''}
+ </button>`}).join('');
+ $('linhas').innerHTML=L.map(x=>{const c=cls(x.status);return `<tr class="${c}" data-id="${esc(x.id)}">
+  <td class="nw">${fmtData(x.data)}</td><td class="cl">${esc(x.cliente)}</td><td>${esc(x.caso)}</td><td>${esc(x.origem)}</td><td>${esc(x.cidade)}</td>
+  <td>${esc(x.condicoes)}</td><td><span class="st ${c}">${esc(x.status)}</span></td><td class="nw">${esc(x.mesFat)}${falta(x)}</td><td>${esc(x.proxima)}</td><td>${esc(x.obs)}</td></tr>`}).join('');
+}
+
+function taxa(arr){const f=arr.filter(x=>x.status==='Fechado').length,d=arr.filter(x=>x.status==='Desqualificado').length,b=arr.length-d;return b?Math.round(f/b*100):0}
+
+function renderResumo(){
+ const I=st.itens,f=I.filter(x=>x.status==='Fechado').length;
+ const mk=hoje().slice(0,7),doMes=I.filter(x=>(x.data||'').slice(0,7)===mk);
+ $('kpis').innerHTML=`<div class="kpi preto"><span>Atendimentos (total)</span><strong>${I.length}</strong></div>
+  <div class="kpi verde"><span>Contratos fechados</span><strong>${f}</strong></div>
+  <div class="kpi"><span>Taxa de fechamento</span><strong>${taxa(I)}%</strong></div>
+  <div class="kpi"><span>Em aberto agora</span><strong>${I.filter(x=>ABERTOS.includes(x.status)).length}</strong></div>
+  <div class="kpi"><span>${esc(nomeMes(mk))}</span><strong>${doMes.length}</strong></div>`;
+ const ms=[...new Set(I.map(x=>(x.data||'').slice(0,7)).filter(Boolean))].sort().reverse();
+ $('meses').innerHTML=ms.length?ms.map(k=>{const a=I.filter(x=>(x.data||'').slice(0,7)===k);
+  return `<div class="mes"><div class="cab"><strong>${esc(nomeMes(k))}</strong><span>${a.length} atendimentos · ${a.filter(x=>x.status==='Fechado').length} fechados · <span class="taxa">${taxa(a)}%</span></span></div>
+  <div class="barra">${ST.map(([s,c])=>{const n=a.filter(x=>x.status===s).length;return n?`<i class="${c}" style="width:${n/a.length*100}%" title="${esc(s)}: ${n}"></i>`:''}).join('')}</div>
+  <div class="leg">${ST.map(([s,c])=>{const n=a.filter(x=>x.status===s).length;return n?`<span class="st ${c}">${esc(s)}: ${n}</span>`:''}).join('')}</div></div>`}).join(''):'<div class="vazio">Sem dados ainda.</div>';
+ const cs={};I.forEach(x=>{const c=(x.cidade||'').trim()||'Sem cidade';(cs[c]=cs[c]||[]).push(x)});
+ const lista=Object.entries(cs).sort((a,b)=>b[1].length-a[1].length);const mx=Math.max(1,...lista.map(e=>e[1].length));
+ $('cidades').innerHTML=lista.map(([c,a])=>{const fe=a.filter(x=>x.status==='Fechado').length;
+  return `<span>${esc(c)}</span><div class="bg"><i class="f" style="width:${fe/mx*100}%"></i><i class="t" style="width:${(a.length-fe)/mx*100}%"></i></div><span class="n">${a.length} · ${fe} fech. · ${taxa(a)}%</span>`}).join('');
+}
+
+function render(){
+ $('vLista').style.display=st.aba==='lista'?'block':'none';
+ $('vResumo').style.display=st.aba==='resumo'?'block':'none';
+ document.querySelectorAll('.abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba===st.aba));
+ const f=st.itens.filter(x=>x.status==='Fechado').length;
+ if(st.ok)$('sub').textContent=`${st.itens.length} atendimentos · ${f} contratos fechados · ${st.itens.filter(x=>ABERTOS.includes(x.status)).length} em aberto`;
+ if(st.aba==='lista')renderLista();else renderResumo();
+ const uniq=k=>[...new Set(st.itens.map(x=>(x[k]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+ $('lcid').innerHTML=[...new Set([...CID_BASE,...uniq('cidade')])].sort((a,b)=>a.localeCompare(b,'pt')).map(c=>`<option value="${esc(c)}">`).join('');
+ $('lcaso').innerHTML=uniq('caso').map(c=>`<option value="${esc(c)}">`).join('');
+ $('lori').innerHTML=uniq('origem').map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+/* ---------- formulário ---------- */
+const F=$('form');let stEsc='Em Andamento';
+function pintaSt(){$('stsel').innerHTML=ST.map(([s,c])=>`<button type="button" class="${c}" data-st="${esc(s)}" aria-pressed="${s===stEsc}">${esc(s)}</button>`).join('')}
+function abrir(id){
+ const x=id?st.itens.find(i=>i.id===id):null;st.edit=x?x.id:null;
+ $('ftit').textContent=x?'Editar atendimento':'Novo atendimento';
+ F.mesFat.innerHTML='<option value="">—</option>'+[...new Set([...mesesFat,...(x&&x.mesFat?[x.mesFat]:[])])].map(m=>`<option>${esc(m)}</option>`).join('');
+ for(const k of ['data','cliente','caso','origem','cidade','condicoes','mesFat','proxima','obs'])F[k].value=x?(x[k]||''):'';
+ if(!x)F.data.value=hoje();
+ stEsc=x?x.status:'Em Andamento';pintaSt();
+ const ex=$('excluir');ex.hidden=!x;ex.classList.remove('conf');ex.textContent='Excluir';
+ $('veu').classList.add('on');if(!x)setTimeout(()=>F.cliente.focus(),50);
+}
+function fechar(){$('veu').classList.remove('on')}
+$('stsel').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;stEsc=b.dataset.st;
+ if(stEsc==='Fechado'&&!F.mesFat.value){const d=new Date();const m=MA[d.getMonth()]+String(d.getFullYear()).slice(2);if(mesesFat.includes(m))F.mesFat.value=m}pintaSt()});
+F.addEventListener('submit',async e=>{
+ e.preventDefault();if(!col){aviso('Não foi possível salvar: os dados não estão conectados nesta tela.');return}
+ const dados={};for(const k of ['data','cliente','caso','origem','cidade','condicoes','mesFat','proxima','obs'])dados[k]=F[k].value.trim();
+ dados.status=stEsc;
+ const ant=st.edit?st.itens.find(i=>i.id===st.edit):null;
+ dados.criado=ant&&ant.criado?ant.criado:Date.now();
+ const btn=F.querySelector('.salvar');btn.disabled=true;btn.textContent='Salvando…';
+ try{await (st.edit?col.doc(st.edit):col.doc()).set(dados);fechar()}
+ catch(err){aviso(err&&err.code==='quota_exceeded'?'Limite de armazenamento atingido.':'Não consegui salvar agora. Tente de novo em instantes.')}
+ finally{btn.disabled=false;btn.textContent='Salvar'}
+});
+$('excluir').addEventListener('click',async e=>{const b=e.currentTarget;
+ if(!b.classList.contains('conf')){b.classList.add('conf');b.textContent='Toque de novo para excluir';return}
+ try{await col.doc(st.edit).delete();fechar()}catch(err){aviso('Não consegui excluir agora.')}});
+$('fechar').addEventListener('click',fechar);
+$('veu').addEventListener('click',e=>{if(e.target.id==='veu')fechar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+$('novo').addEventListener('click',()=>abrir(null));
+
+/* ---------- navegação ---------- */
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-aba]');if(a){st.aba=a.dataset.aba;render();scrollTo(0,0);return}
+ const c=e.target.closest('[data-f]');if(c){st.filtro=c.dataset.f;try{localStorage.setItem('atd-filtro',st.filtro)}catch(x){}render();return}
+ const r=e.target.closest('[data-id]');if(r&&!e.target.closest('#veu'))abrir(r.dataset.id);
+});
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderLista()});
+$('fMes').addEventListener('change',e=>{st.mes=e.target.value;renderLista()});
+
+/* ---------- dados ---------- */
+render();
+(async()=>{
+ db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+ if(!db){st.ok=true;$('sub').textContent='Sem conexão com os dados';aviso('Abra o app pelo claude.ai (logada) para ver e salvar os atendimentos.');render();return}
+ col=db.collection('atendimentos');
+ const t=setTimeout(()=>aviso('Os dados estão demorando para carregar. Confira a internet.'),10000);
+ col.onSnapshot(s=>{
+  st.itens=s.docs.map(d=>Object.assign({id:d.id},d.data()));st.ok=true;
+  if(!s.metadata.fromCache){clearTimeout(t);if(!$('aviso').textContent.startsWith('Não'))aviso('')}
+  render()},
+  err=>{clearTimeout(t);st.ok=true;aviso('Não foi possível carregar os atendimentos agora.');render()});
+})();
+}
+</script>
+</body>
+</html>
